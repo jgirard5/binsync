@@ -19,7 +19,7 @@ from django.urls import path
 from django.http import HttpResponse
 
 def index(request):
-    return HttpResponse("✅ Django on Heroku is working: b-26-recycling")
+    return HttpResponse("Django on Heroku is working: b-26-recycling")
 
 urlpatterns = [
     path("", index),            # root URL
