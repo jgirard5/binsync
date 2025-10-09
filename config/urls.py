@@ -17,11 +17,13 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from django.http import HttpResponse
-
+from django.urls import path, include
+from django.contrib import admin
 def index(request):
     return HttpResponse("Django on Heroku is working: b-26-recycling")
 
 urlpatterns = [
     path("", index),            # root URL
     path("admin/", admin.site.urls),
+    path('accounts/', include('allauth.urls')),
 ]
