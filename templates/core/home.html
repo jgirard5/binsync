@@ -7,15 +7,9 @@ Prompt Summary: I requested a simple landing page for me to build on to prompt u
 {% extends "allauth/layouts/base.html" %}
 {% block content %}
     <div class="container py-5">
-        {% if user.is_authenticated %}
-            <h1 class="mb-3">Welcome back, {{ user.first_name|default:user.username }}!</h1>
-            <p class="lead">You’re signed in as <strong>{{ user.email }}</strong>.</p>
-            <a href="{% url 'account_logout' %}" class="btn btn-outline-secondary">Sign out</a>
-        {% else %}
-            <h1 class="mb-3">Meet BinSync, the smarter way to recycle.</h1>
-            <p class="lead">Please sign in to continue.</p>
-            <a href="{% url 'account_login' %}" class="btn btn-primary">Sign in</a>
-            <a href="{% url 'account_signup' %}" class="btn btn-outline-secondary ms-2">Create an account</a>
-        {% endif %}
+        <h1 class="mb-3">Meet BinSync, the smarter way to recycle.</h1>
+        <p class="lead">Please sign in to continue.</p>
+        <a href="{% url 'account_login' %}" class="btn btn-primary">Sign in</a>
+        <a href="{% url 'account_signup' %}" class="btn btn-outline-secondary ms-2">Create an account</a>
     </div>
 {% endblock %}

@@ -1,0 +1,20 @@
+<!--
+Source / AI Citation
+Description: User dashboard page
+AI Use: ChatGPT on 10/18/2025
+Prompt Summary: Asked how to set up a basic user dashboard which would be accessible for regular users and admins.
+-->
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Dashboard{% endblock %}
+{% block content %}
+    <div class="container py-4">
+        <h1 class="h3">User Dashboard</h1>
+        <p class="text-muted">Coming soon. You’re logged in as <strong>{{ request.user }}</strong>.</p>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <p class="mb-0">Placeholder for: “My Pickup Requests”, account settings, etc.</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

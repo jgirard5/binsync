@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.urls import reverse_lazy
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -43,6 +44,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.sites",
     "widget_tweaks",
+    "debug_toolbar",
 ]
 
 # --- Middleware (WhiteNoise right after SecurityMiddleware) ---
@@ -56,9 +58,14 @@ MIDDLEWARE = [
     "allauth.account.middleware.AccountMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "debug_toolbar.middleware.DebugToolbarMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
+
+INTERNAL_IPS = [
+    "127.0.0.1",
+]
 
 TEMPLATES = [
     {
@@ -76,7 +83,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
-
+DEBUG_TOOLBAR_CONFIG = {"SHOW_TEMPLATE_CONTEXT": True}
 # --- Database ---
 # Uses DATABASE_URL on Heroku; falls back to local sqlite.
 # TODO: For production, we will need to switch this to Postgres.
@@ -120,8 +127,8 @@ ACCOUNT_EMAIL_VERIFICATION = "none"
 ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS = 3
 ACCOUNT_SIGNUP_FORM_CLASS = "apps.users.forms.UserSignupForm"
 
-LOGIN_REDIRECT_URL = "/users/profile/"
-LOGOUT_REDIRECT_URL = "/"
+LOGIN_REDIRECT_URL = reverse_lazy("user_dashboard")
+LOGOUT_REDIRECT_URL = reverse_lazy("home")
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
