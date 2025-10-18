@@ -1,0 +1,14 @@
+# Source / AI Citation
+# Description: Configures Flake8, which lints the code to check for style violations
+# AI Use: ChatGPT on 10/16/2025
+# Prompt Summary: Asked how to enforce uniform code style settings for team.
+
+[flake8]
+max-line-length = 79
+extend-ignore = E203, W503
+exclude =
+    .git,
+    __pycache__,
+    migrations,
+    venv,
+    .venv

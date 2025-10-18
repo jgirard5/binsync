@@ -1,0 +1,37 @@
+<!--
+Source / AI Citation
+Description: Signup template extending the Allauth entrance layout
+Source: Used example from Allauth for social account providers
+(https://codeberg.org/allauth/django-allauth/src/branch/main/allauth/templates/account/login.html)
+AI Use: ChatGPT on 10/16/2025
+Prompt Summary: Based on the entrance layout, helped me create a basic signup page to override the default Allauth signup page.
+-->
+{% extends "allauth/layouts/entrance.html" %}
+{% load allauth widget_tweaks socialaccount %}
+{% block content %}
+    <h1 class="h3 mb-3">Sign up</h1>
+    <form method="post" action="{% url 'account_signup' %}" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {% for field in form.visible_fields %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field|add_class:"form-control" }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+
+        <button class="btn btn-primary w-100" type="submit">Sign Up</button>
+    </form>
+    {% if SOCIALACCOUNT_ENABLED %}
+        {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+    {% endif %}
+{% endblock %}
+
+{% block below_card %}
+    <p class="text-center small mt-3">
+        {% url 'account_login' as login_url %}
+        Already have an account? <a href="{{ login_url }}">Sign in</a>
+    </p>
+{% endblock %}

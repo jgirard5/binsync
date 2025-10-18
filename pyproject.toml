@@ -1,0 +1,24 @@
+# Source / AI Citation
+# Description: Configures Black and isort for consistent code formatting across the project
+# AI Use: ChatGPT on 10/16/2025
+# Prompt Summary: Asked how to enforce uniform code style settings for team.
+
+[tool.black]
+line-length = 79
+target-version = ['py312']
+skip-string-normalization = false
+exclude = '''
+/(
+    migrations
+  | venv
+  | .venv
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 79
+multi_line_output = 3
+include_trailing_comma = true

@@ -1,0 +1,63 @@
+# Source / AI Citation
+# Description: Allauth signup form override with role
+# selection and admin code gate.
+# AI Use: ChatGPT on 10/18/2025
+# Prompt Summary: Asked for help creating custom forms to support different
+# user roles during signup with Allauth.
+
+import os
+
+from django import forms
+from django.contrib.auth.models import Group
+
+ADMIN_SIGNUP_CODE = os.getenv("ADMIN_SIGNUP_CODE", "")
+
+
+class UserSignupForm(forms.Form):
+    ACCOUNT_CHOICES = (("regular", "Regular"), ("admin", "Admin"))
+
+    first_name = forms.CharField(
+        max_length=30,
+        required=False,
+        label="First name",
+        widget=forms.TextInput(attrs={"placeholder": "First name"}),
+    )
+    last_name = forms.CharField(
+        max_length=30,
+        required=False,
+        label="Last name",
+        widget=forms.TextInput(attrs={"placeholder": "Last name"}),
+    )
+    account_type = forms.ChoiceField(
+        choices=ACCOUNT_CHOICES, initial="regular", label="Account type"
+    )
+    admin_code = forms.CharField(
+        max_length=64,
+        required=False,
+        label="Admin invite code",
+        help_text="Required only if choosing Admin.",
+        widget=forms.TextInput(attrs={"placeholder": "Invite code"}),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("account_type") == "admin":
+            code = (cleaned.get("admin_code") or "").strip()
+            if not ADMIN_SIGNUP_CODE:
+                self.add_error(
+                    "admin_code",
+                    "Admin signups are disabled (no invite code configured).",
+                )
+            elif code != ADMIN_SIGNUP_CODE:
+                self.add_error("admin_code", "Invalid admin invite code.")
+        return cleaned
+
+    def signup(self, request, user):
+        user.first_name = self.cleaned_data.get("first_name", "")
+        user.last_name = self.cleaned_data.get("last_name", "")
+        user.save()
+
+        group_name = self.cleaned_data.get("account_type") or "regular"
+        group, _ = Group.objects.get_or_create(name=group_name)
+        user.groups.add(group)
+        return user

@@ -1,0 +1,60 @@
+<!--
+Source / AI Citation
+Description: User profile dashboard template for Django Allauth management layout
+AI Use: ChatGPT on 10/18/2025
+Prompt Summary: Asked for assistance in creating a way to display user profile information while extending management template.
+-->
+{% extends "allauth/layouts/manage.html" %}
+{% block head_title %}Profile{% endblock %}
+{% block content %}
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="mb-1">Profile</h2>
+            <p class="text-muted mb-0">View and update your basic info.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Basic Information</h5>
+                    <form method="post" action="{% url 'users_update_name' %}" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-md-6">
+                            <label class="form-label" for="first_name">First name</label>
+                            <input type="text" class="form-control" name="first_name" id="first_name"
+                                   value="{{ user_obj.first_name }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="last_name">Last name</label>
+                            <input type="text" class="form-control" name="last_name" id="last_name"
+                                   value="{{ user_obj.last_name }}">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                        </div>
+                    </form>
+                    <hr class="my-4">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="text-muted">Username</div>
+                            <div>{{ user_obj.username }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted">Account Type</div>
+                            <div>{{ role }}</div>
+                        </div>
+                        <div class="col-6 mt-3">
+                            <div class="text-muted">Joined</div>
+                            <div>{{ user_obj.date_joined }}</div>
+                        </div>
+                        <div class="col-6 mt-3">
+                            <div class="text-muted">Last Login</div>
+                            <div>{{ user_obj.last_login }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
