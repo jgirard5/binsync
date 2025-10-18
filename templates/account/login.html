@@ -1,0 +1,52 @@
+<!--
+Source / AI Citation
+Description: Login template extending the Allauth entrance layout
+Source: Used example from Allauth for social account providers
+(https://codeberg.org/allauth/django-allauth/src/branch/main/allauth/templates/account/signup.html)
+AI Use: ChatGPT on 10/16/2025
+Prompt Summary: Based on the entrance layout, helped me create a basic login page to override the default Allauth login page.
+-->
+{% extends "allauth/layouts/entrance.html" %}
+{% load allauth widget_tweaks account %}
+{% block content %}
+    <h1 class="h3 mb-3">Sign in</h1>
+    {% if form %}
+        <form method="post" action="{% url 'account_login' %}" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.login.id_for_label }}">{{ form.login.label }}</label>
+                {{ form.login|add_class:"form-control" }}
+                {{ form.login.errors }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                {{ form.password|add_class:"form-control" }}
+                {{ form.password.errors }}
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="form-check">
+                    {{ form.remember }}
+                    <label class="form-check-label"
+                           for="{{ form.remember.id_for_label }}">{{ form.remember.label }}</label>
+                </div>
+                {% url 'account_reset_password' as reset_url %}
+                {% if reset_url %}
+                    <a href="{{ reset_url }}" class="small">Forgot password?</a>{% endif %}
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Sign In</button>
+        </form>
+    {% endif %}
+    {% if SOCIALACCOUNT_ENABLED %}
+        {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+    {% endif %}
+{% endblock %}
+
+{% block below_card %}
+    <p class="text-center small mt-3">
+        {% url 'account_signup' as signup_url %}
+        {% if signup_url %}
+            No account? <a href="{{ signup_url }}">Sign up</a>
+        {% endif %}
+    </p>
+{% endblock %}

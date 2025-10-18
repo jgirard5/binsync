@@ -1,0 +1,21 @@
+<!--
+Source / AI Citation
+Description: Home landing page template
+AI Use: ChatGPT on 10/16/2025
+Prompt Summary: I requested a simple landing page for me to build on to prompt users to sign in or sign up.
+-->
+{% extends "allauth/layouts/base.html" %}
+{% block content %}
+    <div class="container py-5">
+        {% if user.is_authenticated %}
+            <h1 class="mb-3">Welcome back, {{ user.first_name|default:user.username }}!</h1>
+            <p class="lead">You’re signed in as <strong>{{ user.email }}</strong>.</p>
+            <a href="{% url 'account_logout' %}" class="btn btn-outline-secondary">Sign out</a>
+        {% else %}
+            <h1 class="mb-3">Meet BinSync, the smarter way to recycle.</h1>
+            <p class="lead">Please sign in to continue.</p>
+            <a href="{% url 'account_login' %}" class="btn btn-primary">Sign in</a>
+            <a href="{% url 'account_signup' %}" class="btn btn-outline-secondary ms-2">Create an account</a>
+        {% endif %}
+    </div>
+{% endblock %}

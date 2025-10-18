@@ -1,0 +1,33 @@
+<!--
+Source / AI Citation
+Description: Entrance HTML template for Django Allauth (used for login/signup pages)
+Source: Adapted from Allauth example templates
+(https://codeberg.org/allauth/django-allauth/src/branch/main/examples/regular-django/example/templates/allauth)
+AI Use: ChatGPT on 10/16/2025
+Prompt Summary: Used in conjunction with the Allauth template to create a base layout that worked for this project.
+-->
+{% extends "allauth/layouts/base.html" %}
+{% load allauth %}
+{% block body %}
+    <main class="site-main d-flex align-items-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12" style="max-width: 420px;">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} mb-3">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="card shadow-sm">
+                        <div id="content" class="card-body p-4">
+                            {% block content %}{% endblock %}
+                        </div>
+                    </div>
+
+                    {% block below_card %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}

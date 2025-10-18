@@ -1,0 +1,18 @@
+# Source / AI Citation
+# Description: Pre-commit hook which runs Black, isort, and Flake8 on each commit.
+# AI Use: ChatGPT on 10/16/2025
+# Prompt Summary: Asked how to enforce uniform code style settings for team.
+
+repos:
+    -   repo: https://github.com/psf/black
+        rev: 24.10.0
+        hooks:
+            -   id: black
+    -   repo: https://github.com/pycqa/isort
+        rev: 5.13.2
+        hooks:
+            -   id: isort
+    -   repo: https://github.com/pycqa/flake8
+        rev: 7.1.1
+        hooks:
+            -   id: flake8
