@@ -22,11 +22,22 @@ Prompt Summary: Used in conjunction with the Allauth template to create a base l
 <div class="site-wrap">
     <nav class="navbar navbar-light bg-white border-bottom">
         <div class="container">
-            <a class="navbar-brand" href="/">
-                <img style="height: 31px; width: auto; align-content: center" src="{% static 'nav_logo.png' %}" alt="">
-            </a>
+            {% if user.is_authenticated %}
+                <a class="navbar-brand" href="{% url 'user_dashboard' %}">
+                    <img style="height: 31px; width: auto; align-content: center" src="{% static 'nav_logo.png' %}"
+                         alt="">
+                </a>
+            {% else %}
+                <a class="navbar-brand" href="{% url 'home' %}">
+                    <img style="height: 31px; width: auto; align-content: center" src="{% static 'nav_logo.png' %}"
+                         alt="">
+                </a>
+            {% endif %}
             <div>
                 {% if user.is_authenticated %}
+                    {% if perms.core.view_admin_dashboard %}
+                        <a class="btn btn-link btn-sm" href="{% url 'admin_dashboard' %}">Admin</a>
+                    {% endif %}
                     <a class="btn btn-outline-secondary btn-sm" href="{% url 'account_logout' %}">Sign Out</a>
                     <a class="btn btn-outline-secondary btn-sm" href="{% url 'profile' %}">Manage Account</a>
                 {% else %}
