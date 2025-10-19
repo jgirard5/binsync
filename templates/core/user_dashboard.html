@@ -5,16 +5,111 @@ AI Use: ChatGPT on 10/18/2025
 Prompt Summary: Asked how to set up a basic user dashboard which would be accessible for regular users and admins.
 -->
 {% extends "allauth/layouts/base.html" %}
+{% load tz %}
 {% block head_title %}Dashboard{% endblock %}
 {% block content %}
-    <div class="container py-4">
-        <h1 class="h3">User Dashboard</h1>
-        <p class="text-muted">Coming soon. You’re logged in as <strong>{{ request.user }}</strong>.</p>
+<div class="container py-4">
+  <h1 class="h3">User Dashboard</h1>
+  <p class="text-muted">
+    You’re logged in as <strong>{{ request.user }}</strong>.
+  </p>
 
-        <div class="card mt-3">
-            <div class="card-body">
-                <p class="mb-0">Placeholder for: “My Pickup Requests”, account settings, etc.</p>
-            </div>
-        </div>
+  {% if messages %}
+    <div class="mb-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
     </div>
+  {% endif %}
+
+  <div class="card mt-3">
+    <div class="card-header">
+      <strong>Schedule a Pickup</strong>
+    </div>
+    <div class="card-body">
+      <form method="post" action="{% url 'pickup_create' %}">
+        {% csrf_token %}
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="id_scheduled_at" class="form-label">Pickup date & time</label>
+            <input
+              type="datetime-local"
+              id="id_scheduled_at"
+              name="scheduled_at"
+              class="form-control"
+              required
+            >
+            <div class="form-text">Choose the date and time you want the pickup.</div>
+          </div>
+
+          <div class="col-sm-6">
+            <label for="id_notes" class="form-label">Notes (optional)</label>
+            <textarea id="id_notes" name="notes" class="form-control" rows="1" placeholder="Any instructions..."></textarea>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <button type="submit" class="btn btn-primary">Request Pickup</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card mt-4">
+    <div class="card-header">
+      <strong>My Pickup Requests</strong>
+    </div>
+    <div class="card-body p-0">
+      {% if my_pickups %}
+        <div class="table-responsive">
+          <table class="table mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Scheduled</th>
+                <th scope="col">Status</th>
+                <th scope="col">Created</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pr in my_pickups %}
+                <tr>
+                  <td>
+                    {% if pr.scheduled_at %}
+                      {{ pr.scheduled_at|localtime|date:"M j, Y" }} {{ pr.scheduled_at|localtime|date:"g:i a" }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if pr.status %}
+                      <span class="badge bg-secondary">{{ pr.status }}</span>
+                    {% else %}
+                      <span class="badge bg-secondary">pending</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if pr.created_at %}
+                      {{ pr.created_at|localtime|date:"M j, Y g:i a" }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                  <td class="text-truncate" style="max-width: 280px;">
+                    {{ pr.notes|default:"" }}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-3">
+          <p class="mb-0 text-muted">No pickup requests yet.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
 {% endblock %}
