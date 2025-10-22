@@ -28,6 +28,9 @@ CSRF_TRUSTED_ORIGINS = [
     "https://b-26-recycling.herokuapp.com",
 ]
 
+ASGI_APPLICATION = "config.asgi.application"
+
+
 # --- Apps ---
 INSTALLED_APPS = [
     "apps.core",
@@ -36,6 +39,7 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
+    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
