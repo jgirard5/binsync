@@ -1,11 +1,7 @@
-<!--
-Source / AI Citation
-Description: User profile dashboard template for Django Allauth management layout
-AI Use: ChatGPT on 10/18/2025
-Prompt Summary: Asked for assistance in creating a way to display user profile information while extending management template.
--->
 {% extends "allauth/layouts/manage.html" %}
+{% load static %}
 {% block head_title %}Profile{% endblock %}
+
 {% block content %}
     <div class="d-flex align-items-center justify-content-between mb-4">
         <div>
@@ -17,6 +13,21 @@ Prompt Summary: Asked for assistance in creating a way to display user profile i
         <div class="col-12 col-lg-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
+
+                    <!-- Profile Avatar -->
+                    <div class="text-center mb-4">
+                        {% if user_obj.profile.image %}
+                            <img src="{{ user.profile.image.url }}"
+                                 class="img-fluid rounded"
+                                 alt="Profile Image">
+                        {% else %}
+                            <img src="{% static 'images/default-avatar.png' %}"
+                                 alt="Default avatar"
+                                 class="rounded-circle"
+                                 style="width:120px; height:120px; object-fit:cover;">
+                        {% endif %}
+                    </div>
+
                     <h5 class="card-title mb-3">Basic Information</h5>
                     <form method="post" action="{% url 'users_update_name' %}" class="row g-3">
                         {% csrf_token %}
@@ -57,12 +68,7 @@ Prompt Summary: Asked for assistance in creating a way to display user profile i
             </div>
         </div>
 
-        <!--
-Source / AI Citation
-Description: delete button added to profile page
-AI Use: ChatGPT on 10/21/2025
-Prompt Summary: Asked for assistance in creating a delete button to delete the user's account
--->
+        <!-- Delete Account Card -->
         <div class="col-12 col-lg-6">
             <div class="card border-0 shadow-sm border-danger h-100">
                 <div class="card-body">
@@ -79,3 +85,4 @@ Prompt Summary: Asked for assistance in creating a delete button to delete the u
         </div>
     </div>
 {% endblock %}
+
