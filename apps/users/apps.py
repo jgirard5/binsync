@@ -1,7 +1,8 @@
 # Source / AI Citation
 # Description:  New User Onboarding
 # AI Use: ChatGPT on 10/26/2025
-# Prompt Summary: Asked how to create a welcome explainer of app for first time users
+# Prompt Summary: Asked how to create a welcome explainer of app
+# for first time users
 from django.apps import AppConfig
 
 

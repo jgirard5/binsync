@@ -8,22 +8,26 @@
 # Source / AI Citation
 # Description:  New User Onboarding
 # AI Use: ChatGPT on 10/26/2025
-# Prompt Summary: Asked how to create a welcome explainer of app for first time users
+# Prompt Summary: Asked how to create a welcome explainer of app
+# for first time users
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
-from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
+from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views import View
 
 User = get_user_model()
+
 
 @login_required
 def welcome_seen_api(request):
     if request.method != "POST":
-        return JsonResponse({"ok": False, "error": "POST required"}, status=405)
+        return JsonResponse(
+            {"ok": False, "error": "POST required"}, status=405
+        )
 
     # assumes you created apps.users.models.Profile with welcome_seen fields
     profile = request.user.profile
@@ -35,6 +39,7 @@ def welcome_seen_api(request):
     # stop rendering the modal again in this session
     request.session.pop("show_welcome", None)
     return JsonResponse({"ok": True})
+
 
 class ProfileView(LoginRequiredMixin, View):
     template_name = "users/profile.html"
