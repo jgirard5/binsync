@@ -14,10 +14,24 @@ user profile pic and allows the user to select a picture
 Also provided guidance for modifying aws configuration, models and views,
 had help debugging which resulted in the use of logger
 """
+import os
 
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+
+
+def unique_avatar_path(instance, filename):
+    _, extension = os.path.splitext(filename)
+    ext = extension.lower()
+    if ext is None or ext not in [".jpg", ".jpeg", ".png", ".gif"]:
+        raise ValueError("Invalid file extension")
+    ts = timezone.now().strftime("%Y%m%d%H%M%S")
+    if not hasattr(instance, "user") or not instance.user:
+        raise ValueError("Avatar is being set without a user instance")
+    user = instance.user
+    unique_filename = f"{user.id}_{ts}{ext}"
+    return os.path.join("avatars", unique_filename)
 
 
 class Profile(models.Model):
@@ -26,7 +40,9 @@ class Profile(models.Model):
         on_delete=models.CASCADE,
         related_name="profile",
     )
-    image = models.ImageField(upload_to="avatars/", null=True)
+    image = models.ImageField(
+        upload_to=unique_avatar_path, blank=True, null=True
+    )
     welcome_seen = models.BooleanField(default=False)
     welcome_seen_at = models.DateTimeField(null=True, blank=True)
 
