@@ -75,5 +75,3 @@ pre-commit run --all-files
 ```
 
 Please ensure that the code passes all checks before pushing changes.
-
-
