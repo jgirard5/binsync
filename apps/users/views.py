@@ -52,14 +52,17 @@ class UpdateNameView(LoginRequiredMixin, View):
         return redirect("profile")
 
 
-'''<!--
+"""
 Source / AI Citation
 Description: Upload and display profile pic
 AI Use: Claude on 10/28/2025
-Prompt Summary: Asked for assistance in creating a way to display user profile pic and allows the user to select a picyure
-Also provided guiance for modifiying aws configuration, modles nd views, had help debugging which
-resulted in the use of logger-->
-'''
+Prompt Summary: Asked for assistance in creating a way to display
+user profile pic and allows the user to select a picture
+Also provided guidance for modifying aws configuration, models and views,
+had help debugging which resulted in the use of logger
+"""
+
+
 class UpdateProfileImageView(LoginRequiredMixin, View):
     """Handle profile image uploads to S3"""
 
@@ -70,19 +73,25 @@ class UpdateProfileImageView(LoginRequiredMixin, View):
         logger.info(f"Content type: {request.content_type}")
 
         # Check if file was uploaded
-        if 'image' not in request.FILES:
-            messages.error(request,
-                           f"No image file found. FILES contains: {list(request.FILES.keys())}")
+        if "image" not in request.FILES:
+            messages.error(
+                request,
+                f"No image file found. FILES contains: "
+                f"{list(request.FILES.keys())}",
+            )
             return redirect("profile")
 
-        uploaded_file = request.FILES['image']
+        uploaded_file = request.FILES["image"]
         logger.info(
-            f"File name: {uploaded_file.name}, size: {uploaded_file.size}")
+            f"File name: {uploaded_file.name}, size: {uploaded_file.size}"
+        )
 
         # Get or create profile for user
         profile, created = Profile.objects.get_or_create(user=request.user)
         logger.info(
-            f"Profile found/created for user {request.user.username}, current image: {profile.image}")
+            f"Profile found/created for user {request.user.username}, "
+            f"current image: {profile.image}"
+        )
 
         form = ProfileImageForm(request.POST, request.FILES, instance=profile)
 
@@ -97,17 +106,28 @@ class UpdateProfileImageView(LoginRequiredMixin, View):
             try:
                 saved_profile = form.save()
                 logger.info(
-                    f"Image saved successfully: {saved_profile.image.name if saved_profile.image else 'NO IMAGE'}")
+                    f"Image saved successfully: "
+                    f"{
+                        saved_profile.image.name
+                        if saved_profile.image else 'NO IMAGE'
+                    }"
+                )
                 logger.info(
-                    f"Image URL: {saved_profile.image.url if saved_profile.image else 'NO URL'}")
-                messages.success(request,
-                                 "Profile image updated successfully.")
+                    f"Image URL: "
+                    f"{
+                        saved_profile.image.url
+                        if saved_profile.image else 'NO URL'
+                    }"
+                )
+                messages.success(
+                    request, "Profile image updated successfully."
+                )
             except Exception as e:
                 logger.error(f"Error saving image: {e}", exc_info=True)
                 messages.error(request, f"Error uploading image: {str(e)}")
         else:
             # Display form errors
-            logger.error(f"Form is INVALID!")
+            logger.error("Form is INVALID!")
             logger.error(f"Form errors: {form.errors}")
             logger.error(f"Form non-field errors: {form.non_field_errors()}")
             for field, errors in form.errors.items():
@@ -115,12 +135,15 @@ class UpdateProfileImageView(LoginRequiredMixin, View):
                     messages.error(request, f"{field}: {error}")
 
         return redirect("profile")
-'''        <!--
+
+
+"""        <!--
 Source / AI Citation
 Description: Delete functionality
 AI Use: Claude Sonnet on 10/21/2025
 Prompt Summary: Asked for assistance in creating delete fucntionality
--->'''
+-->"""
+
 
 class DeleteAccountView(LoginRequiredMixin, View):
     """Handle account deletion"""
@@ -130,7 +153,7 @@ class DeleteAccountView(LoginRequiredMixin, View):
 
         # Delete profile image from S3 if it exists
         try:
-            if hasattr(user, 'profile') and user.profile.image:
+            if hasattr(user, "profile") and user.profile.image:
                 user.profile.image.delete(save=False)
         except Exception:
             pass

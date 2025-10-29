@@ -1,10 +1,11 @@
-from dotenv import load_dotenv
-load_dotenv()
 import os
 from pathlib import Path
+
 import dj_database_url
 from django.urls import reverse_lazy
+from dotenv import load_dotenv
 
+load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DEBUG = os.getenv("DEBUG", "False") == "True"
@@ -130,7 +131,9 @@ if USE_S3_MEDIA:
     AWS_S3_SIGNATURE_VERSION = "s3v4"  # Recommended for newer regions
 
     # Critical: Set the MEDIA_URL to point to S3
-    AWS_S3_CUSTOM_DOMAIN = f"{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com"
+    AWS_S3_CUSTOM_DOMAIN = (
+        f"{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com"
+    )
     MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
 
 else:
@@ -176,15 +179,15 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
         },
     },
-    'root': {
-        'handlers': ['console'],
-        'level': 'INFO',
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
     },
 }
