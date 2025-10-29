@@ -5,14 +5,36 @@
 # Prompt Summary: Discussed Django best practices for handling
 # profile updates and simplified the view logic for username changes.
 
+# Source / AI Citation
+# Description:  New User Onboarding
+# AI Use: ChatGPT on 10/26/2025
+# Prompt Summary: Asked how to create a welcome explainer of app for first time users
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.views import View
+from django.http import JsonResponse
+from django.utils import timezone
 
 User = get_user_model()
 
+@login_required
+def welcome_seen_api(request):
+    if request.method != "POST":
+        return JsonResponse({"ok": False, "error": "POST required"}, status=405)
+
+    # assumes you created apps.users.models.Profile with welcome_seen fields
+    profile = request.user.profile
+    if not profile.welcome_seen:
+        profile.welcome_seen = True
+        profile.welcome_seen_at = timezone.now()
+        profile.save(update_fields=["welcome_seen", "welcome_seen_at"])
+
+    # stop rendering the modal again in this session
+    request.session.pop("show_welcome", None)
+    return JsonResponse({"ok": True})
 
 class ProfileView(LoginRequiredMixin, View):
     template_name = "users/profile.html"

@@ -17,4 +17,63 @@ Prompt Summary: Asked how to set up a basic user dashboard which would be access
             </div>
         </div>
     </div>
+    <!--
+Source / AI Citation
+Description: New User Onboarding
+AI Use: ChatGPT on 10/26/2025
+Prompt Summary: Asked how to create a welcome explainer of app for first time users
+-->
+    {% if request.user.is_authenticated and request.session.show_welcome%}
+<div class="modal fade" id="welcomeModal" tabindex="-1" aria-labelledby="welcomeLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-4 text-center">
+      <h4 class="mb-3" id="welcomeLabel">Welcome to the your new favorite recycling tool!</h4>
+      {% if perms.core.view_admin_dashboard %}
+      <p class="mb-4">
+        Hi {{ request.user.first_name|default:request.user.username }}! We at BinSync are glad to have you join our team as an admin!<br>
+        If you need help disposing of trash and recycling, you've come to the right place. If you would like to make some extra cash by transporting recycling or trash for others, then you've also come to the right place!
+        <br><br>
+        Your admin tasks include:<br>
+        * moderate direct messages across the app<br>
+        * remove messages and accounts that are out of accordance with community standards<br>
+        * answer questions and help community members
+      </p>
+      {% else %}
+      <p class="mb-4">
+        Hi {{ request.user.first_name|default:request.user.username }}! We at BinSync are glad to have you!<br>
+        If you need help disposing of trash and recycling, you've come to the right place. If you would like to make some extra cash by transporting recycling or trash for others, then you've also come to the right place!
+        <br><br>
+        We connect to-be recyclers with drivers willing to transport their waste to centers.
+        <br><br>
+        With our app, you can:<br>
+        * find potential drivers and users in your area<br>
+        * arrange waste pickups via direct messaging<br>
+        * have fun and do good for the planet!
+      </p>
+      {% endif %}
+      <button type="button" class="btn btn-primary" id="welcomeContinue">Let’s Go →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const modalEl = document.getElementById("welcomeModal");
+  const modal = new bootstrap.Modal(modalEl);
+  modal.show();
+
+  async function markSeen() {
+    await fetch("{% url 'welcome_seen_api' %}", {
+      method: "POST",
+      headers: { "X-CSRFToken": "{{ csrf_token }}", "Accept": "application/json" }
+    });
+  }
+
+  document.getElementById("welcomeContinue").addEventListener("click", async () => {
+    await markSeen();
+    modal.hide();
+  });
+});
+</script>
+{% endif %}
 {% endblock %}

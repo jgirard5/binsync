@@ -1,1 +1,23 @@
 # Create your models here.
+# Source / AI Citation
+# Description:  New User Onboarding
+# AI Use: ChatGPT on 10/26/2025
+# Prompt Summary: Asked how to create a welcome explainer of app for first time users
+from django.conf import settings
+from django.db import models
+from django.utils import timezone
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    welcome_seen = models.BooleanField(default=False)
+    welcome_seen_at = models.DateTimeField(null=True, blank=True)
+
+    def mark_welcome_seen(self):
+        if not self.welcome_seen:
+            self.welcome_seen = True
+            self.welcome_seen_at = timezone.now()
+            self.save(update_fields=["welcome_seen", "welcome_seen_at"])
+
+    def __str__(self):
+        return f"Profile for {self.user}"
