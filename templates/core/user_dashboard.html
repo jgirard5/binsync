@@ -23,11 +23,11 @@ Description: New User Onboarding
 AI Use: ChatGPT on 10/26/2025
 Prompt Summary: Asked how to create a welcome explainer of app for first time users
 -->
-    {% if request.user.is_authenticated and request.session.show_welcome%}
+    {% if request.user.is_authenticated and request.session.show_welcome %}
 <div class="modal fade" id="welcomeModal" tabindex="-1" aria-labelledby="welcomeLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content p-4 text-center">
-      <h4 class="mb-3" id="welcomeLabel">Welcome to the your new favorite recycling tool!</h4>
+      <h4 class="mb-3" id="welcomeLabel">Welcome to your new favorite recycling tool!</h4>
       {% if perms.core.view_admin_dashboard %}
       <p class="mb-4">
         Hi {{ request.user.first_name|default:request.user.username }}! We at BinSync are glad to have you join our team as an admin!<br>

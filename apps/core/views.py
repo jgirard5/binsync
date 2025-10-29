@@ -34,6 +34,6 @@ def delete_account(request):
         messages.success(
             request, "Your account has been successfully deleted."
         )
-        return redirect("account_signup")  # Or your home page
+        return redirect("home")  # Redirect to neutral landing page
 
     return redirect("users_profile")

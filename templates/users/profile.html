@@ -72,7 +72,7 @@ Prompt Summary: Asked for assistance in creating a delete button to delete the u
                     </p>
                     <form method="post" action="{% url 'users_delete_account' %}">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-danger">Delete Account</button>
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">Delete Account</button>
                     </form>
                 </div>
             </div>
