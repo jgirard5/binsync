@@ -11,7 +11,9 @@ from django.utils import timezone
 
 class Profile(models.Model):
     user = models.OneToOneField(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile'
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profile",
     )
     welcome_seen = models.BooleanField(default=False)
     welcome_seen_at = models.DateTimeField(null=True, blank=True)

@@ -30,7 +30,16 @@ def welcome_seen_api(request):
         )
 
     # assumes you created apps.users.models.Profile with welcome_seen fields
-    profile = request.user.profile
+    if hasattr(request.user, "profile"):
+        profile = request.user.profile
+    else:
+        # this shouldn't happen since profiles should be made on user creation
+        # this will catch the edge case
+        return JsonResponse(
+            {"ok": False, "error": "Profile not associated with user."},
+            status=404,
+        )
+
     if not profile.welcome_seen:
         profile.welcome_seen = True
         profile.welcome_seen_at = timezone.now()

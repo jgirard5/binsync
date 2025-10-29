@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib.auth.signals import user_logged_in
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.utils import timezone
 
 from .models import Profile
 
@@ -21,3 +22,10 @@ def ensure_profile(sender, instance, created, **kwargs):
 def set_welcome_session(sender, user, request, **kwargs):
     if hasattr(user, "profile") and not user.profile.welcome_seen:
         request.session["show_welcome"] = True
+    elif not hasattr(user, "profile"):
+        # If users somehow don't have a profile, create one
+        profile = Profile.objects.create(user=user)
+        request.session["show_welcome"] = False
+        profile.welcome_seen = True
+        profile.welcome_seen_at = timezone.now()
+        profile.save(update_fields=["welcome_seen", "welcome_seen_at"])
