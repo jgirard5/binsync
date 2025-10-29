@@ -26,7 +26,7 @@ class Profile(models.Model):
         on_delete=models.CASCADE,
         related_name="profile",
     )
-    image = models.ImageField(upload_to="avatars/")
+    image = models.ImageField(upload_to="avatars/", null=True)
     welcome_seen = models.BooleanField(default=False)
     welcome_seen_at = models.DateTimeField(null=True, blank=True)
 

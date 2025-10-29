@@ -14,7 +14,7 @@
 import logging
 
 from django.contrib import messages
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
@@ -89,20 +89,20 @@ class UpdateNameView(LoginRequiredMixin, View):
         return redirect("profile")
 
 
-"""
-Source / AI Citation
-Description: Upload and display profile pic
-AI Use: Claude on 10/28/2025
-Prompt Summary: Asked for assistance in creating a way to display
-user profile pic and allows the user to select a picture
-Also provided guidance for modifying aws configuration, models and views,
-had help debugging which resulted in the use of logger
-"""
-
-
 class UpdateProfileImageView(LoginRequiredMixin, View):
     """Handle profile image uploads to S3"""
 
+    """
+    Source / AI Citation
+    Description: Upload and display profile pic
+    AI Use: Claude on 10/28/2025
+    Prompt Summary: Asked for assistance in creating a way to display
+    user profile pic and allows the user to select a picture
+    Also provided guidance for modifying aws configuration, models and views,
+    had help debugging which resulted in the use of logger
+    """
+
+    # noinspection PyMethodMayBeStatic
     def post(self, request):
         # Debug logging
         logger.info(f"POST keys: {list(request.POST.keys())}")
@@ -174,27 +174,17 @@ class UpdateProfileImageView(LoginRequiredMixin, View):
         return redirect("profile")
 
 
-"""        <!--
-Source / AI Citation
-Description: Delete functionality
-AI Use: Claude Sonnet on 10/21/2025
-Prompt Summary: Asked for assistance in creating delete fucntionality
--->"""
-
-
-class DeleteAccountView(LoginRequiredMixin, View):
-    """Handle account deletion"""
-
-    def post(self, request):
+@login_required
+def delete_account(request):
+    if request.method == "POST":
         user = request.user
-
-        # Delete profile image from S3 if it exists
-        try:
-            if hasattr(user, "profile") and user.profile.image:
-                user.profile.image.delete(save=False)
-        except Exception:
-            pass
+        logout(request)
+        if hasattr(user, "profile") and user.profile.image:
+            user.profile.image.delete(save=False)
         user.delete()
+        messages.success(
+            request, "Your account has been successfully deleted."
+        )
+        return redirect("home")
 
-        messages.success(request, "Your account has been deleted.")
-        return redirect("account_login")
+    return redirect("users_profile")

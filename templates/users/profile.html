@@ -53,7 +53,8 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
                                    name="image"
                                    id="profileImageInput"
                                    accept="image/*">
-                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="document.getElementById('profileImageInput').click()">
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                    onclick="document.getElementById('profileImageInput').click()">
                                 Change Photo
                             </button>
                         </form>
@@ -99,13 +100,12 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
             </div>
         </div>
 
-        <!-- Delete Account Card -->
         <!--
-Source / AI Citation
-Description: Delete functionality
-AI Use: Claude Sonnet on 10/21/2025
-Prompt Summary: Asked for assistance in creating delete fucntionality
--->
+        Source / AI Citation
+        Description: Delete functionality
+        AI Use: Claude Sonnet on 10/21/2025
+        Prompt Summary: Asked for assistance in creating delete functionality
+        -->
         <div class="col-12 col-lg-6">
             <div class="card border-0 shadow-sm border-danger h-100">
                 <div class="card-body">
@@ -115,7 +115,10 @@ Prompt Summary: Asked for assistance in creating delete fucntionality
                     </p>
                     <form method="post" action="{% url 'users_delete_account' %}">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">Delete Account</button>
+                        <button type="submit" class="btn btn-danger"
+                                onclick="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">
+                            Delete Account
+                        </button>
                     </form>
                 </div>
             </div>
@@ -124,7 +127,7 @@ Prompt Summary: Asked for assistance in creating delete fucntionality
 
     <script>
         // Auto-submit form when image is selected
-        document.getElementById('profileImageInput').addEventListener('change', function() {
+        document.getElementById('profileImageInput').addEventListener('change', function () {
             if (this.files && this.files[0]) {
                 document.getElementById('imageUploadForm').submit();
             }

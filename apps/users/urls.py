@@ -8,10 +8,10 @@ from django.contrib.auth.decorators import login_required
 from django.urls import path
 
 from .views import (
-    DeleteAccountView,
     ProfileView,
     UpdateNameView,
     UpdateProfileImageView,
+    delete_account,
     welcome_seen_api,
 )
 
@@ -30,7 +30,7 @@ urlpatterns = [
     ),
     path(
         "delete-account/",
-        login_required(DeleteAccountView.as_view()),
+        delete_account,
         name="users_delete_account",
     ),
 ]
