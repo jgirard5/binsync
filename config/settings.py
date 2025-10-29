@@ -61,36 +61,7 @@ MIDDLEWARE = [
     "debug_toolbar.middleware.DebugToolbarMiddleware",
 ]
 
-import os
-from pathlib import Path
-
-import dj_database_url
-from django.urls import reverse_lazy
-from dotenv import load_dotenv
-
-load_dotenv()
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-DEBUG = os.getenv("DEBUG", "False") == "True"
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
-GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
-
-if not SECRET_KEY and not DEBUG:
-    raise ValueError("No DJANGO_SECRET_KEY. Required in production.")
-
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    ".herokuapp.com",
-    "b-26-recycling.herokuapp.com",
-]
-CSRF_TRUSTED_ORIGINS = [
-    "https://*.herokuapp.com",
-    "https://b-26-recycling.herokuapp.com",
-]
-
+# (Removed duplicate imports and configuration. No replacement needed.)
 # --- Apps ---
 INSTALLED_APPS = [
     "apps.core",
