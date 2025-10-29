@@ -74,8 +74,6 @@ class UserSignupForm(forms.Form):
 
 
 class ProfileImageForm(forms.ModelForm):
-    """Form for updating profile image"""
-
     class Meta:
         model = Profile
         fields = ["image"]
@@ -90,11 +88,9 @@ class ProfileImageForm(forms.ModelForm):
         if not image:
             raise forms.ValidationError("No image uploaded.")
 
-        # Validate file size (limit to 5MB)
         if image.size > 5 * 1024 * 1024:
             raise forms.ValidationError("Image file too large ( > 5MB )")
 
-        # Validate file type
         valid_extensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"]
         ext = os.path.splitext(image.name)[1].lower()
         if ext not in valid_extensions:

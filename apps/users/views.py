@@ -104,12 +104,10 @@ class UpdateProfileImageView(LoginRequiredMixin, View):
 
     # noinspection PyMethodMayBeStatic
     def post(self, request):
-        # Debug logging
-        logger.info(f"POST keys: {list(request.POST.keys())}")
-        logger.info(f"FILES keys: {list(request.FILES.keys())}")
-        logger.info(f"Content type: {request.content_type}")
+        logger.info(
+            f"Profile image upload. FILES: {list(request.FILES.keys())}"
+        )
 
-        # Check if file was uploaded
         if "image" not in request.FILES:
             messages.error(
                 request,
@@ -118,58 +116,31 @@ class UpdateProfileImageView(LoginRequiredMixin, View):
             )
             return redirect("profile")
 
-        uploaded_file = request.FILES["image"]
-        logger.info(
-            f"File name: {uploaded_file.name}, size: {uploaded_file.size}"
-        )
+        if not hasattr(request, "user") or not request.user.is_authenticated:
+            messages.error(request, "User is not authenticated.")
+            return redirect("login")
 
-        # Get or create profile for user
         profile, created = Profile.objects.get_or_create(user=request.user)
-        logger.info(
-            f"Profile found/created for user {request.user.username}, "
-            f"current image: {profile.image}"
-        )
-
         form = ProfileImageForm(request.POST, request.FILES, instance=profile)
 
-        logger.info(f"Form is bound: {form.is_bound}")
-        logger.info(f"Form has files: {bool(form.files)}")
-
-        if form.is_valid():
-            logger.info("Form is valid, attempting to save...")
-
-            # Don't delete old image yet - let Django handle it
-            # Save new image (will upload to S3)
-            try:
-                saved_profile = form.save()
-                logger.info(
-                    f"Image saved successfully: "
-                    f"{
-                        saved_profile.image.name
-                        if saved_profile.image else 'NO IMAGE'
-                    }"
-                )
-                logger.info(
-                    f"Image URL: "
-                    f"{
-                        saved_profile.image.url
-                        if saved_profile.image else 'NO URL'
-                    }"
-                )
-                messages.success(
-                    request, "Profile image updated successfully."
-                )
-            except Exception as e:
-                logger.error(f"Error saving image: {e}", exc_info=True)
-                messages.error(request, f"Error uploading image: {str(e)}")
-        else:
-            # Display form errors
-            logger.error("Form is INVALID!")
-            logger.error(f"Form errors: {form.errors}")
-            logger.error(f"Form non-field errors: {form.non_field_errors()}")
+        if not form.is_valid():
+            logger.error("ProfileImageForm invalid: %s", form.errors)
             for field, errors in form.errors.items():
                 for error in errors:
                     messages.error(request, f"{field}: {error}")
+            return redirect("profile")
+
+        # Django cleanup auto deletes old image when new one is saved
+        # No need to manually delete old image here
+        try:
+            saved_profile = form.save()
+            new_image_name = saved_profile.image.name
+            logger.info(f"Saved new profile image: {new_image_name}")
+            messages.success(request, "Profile image updated successfully.")
+
+        except Exception as e:
+            logger.error(f"Error saving image: {e}", exc_info=True)
+            messages.error(request, f"Error uploading image: {str(e)}")
 
         return redirect("profile")
 
