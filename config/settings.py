@@ -45,40 +45,6 @@ INSTALLED_APPS = [
     "django.contrib.sites",
     "widget_tweaks",
     "debug_toolbar",
-]
-
-# --- Middleware (WhiteNoise right after SecurityMiddleware) ---
-MIDDLEWARE = [
-    "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "allauth.account.middleware.AccountMiddleware",
-    "django.contrib.messages.middleware.MessageMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "debug_toolbar.middleware.DebugToolbarMiddleware",
-]
-
-# (Removed duplicate imports and configuration. No replacement needed.)
-# --- Apps ---
-INSTALLED_APPS = [
-    "apps.core",
-    "apps.users",
-    "allauth",
-    "allauth.account",
-    "allauth.socialaccount",
-    "allauth.socialaccount.providers.google",
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
-    "django.contrib.messages",
-    "django.contrib.staticfiles",
-    "django.contrib.sites",
-    "widget_tweaks",
-    "debug_toolbar",
     "storages",
 ]
 
@@ -121,7 +87,6 @@ WSGI_APPLICATION = "config.wsgi.application"
 DEBUG_TOOLBAR_CONFIG = {"SHOW_TEMPLATE_CONTEXT": True}
 # --- Database ---
 # Uses DATABASE_URL on Heroku; falls back to local sqlite.
-# TODO: For production, we will need to switch this to Postgres.
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
