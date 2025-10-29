@@ -1,0 +1,45 @@
+# Source / AI Citation
+# Description: GitHub workflow to enforce branch source rules and run pre-commit hooks.
+# AI Use: ChatGPT on 10/29/2025
+# I asked for help implementing GitHub workflows to enforce coding standards.
+
+name: gates
+on:
+    push:
+        branches: [ "**" ]
+    pull_request:
+        branches: [ "main", "develop" ]
+
+jobs:
+    enforce-source:
+        if: ${{ github.event_name == 'pull_request' }}
+        runs-on: ubuntu-latest
+        steps:
+            -   name: Enforce allowed sources
+                run: |
+                    BASE="${{ github.event.pull_request.base.ref }}"
+                    HEAD="${{ github.head_ref }}"
+                    case "$BASE" in
+                      main)    [[ "$HEAD" == "develop" ]] || { echo "::error ::Only develop -> main"; exit 1; } ;;
+                      develop) [[ "$HEAD" =~ ^(feature|bugfix)/ ]] || { echo "::error ::Only feature/* or bugfix/* -> develop"; exit 1; } ;;
+                      *) echo "::error ::Unexpected base: $BASE"; exit 1 ;;
+                    esac
+
+    pre-commit:
+        runs-on: ubuntu-latest
+        needs: [ enforce-source ]
+        steps:
+            -   uses: actions/checkout@v4
+            -   uses: actions/setup-python@v5
+                with: { python-version: "3.12" }
+            -   uses: actions/cache@v4
+                with:
+                    path: ~/.cache/pre-commit
+                    key: ${{ runner.os }}-precommit-${{ hashFiles('.pre-commit-config.yaml') }}
+                    restore-keys: ${{ runner.os }}-precommit-
+            -   uses: pre-commit/action@v3.0.1
+                with: { extra_args: --all-files --show-diff-on-failure }
+            -   name: Fail if hooks would change files
+                run: |
+                    git add -A
+                    git diff --exit-code || { echo "::error ::Run 'pre-commit run -a' locally and re-push"; exit 1; }
