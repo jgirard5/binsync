@@ -56,5 +56,26 @@ Prompt Summary: Asked for assistance in creating a way to display user profile i
                 </div>
             </div>
         </div>
+
+        <!--
+Source / AI Citation
+Description: delete button added to profile page
+AI Use: ChatGPT on 10/21/2025
+Prompt Summary: Asked for assistance in creating a delete button to delete the user's account
+-->
+        <div class="col-12 col-lg-6">
+            <div class="card border-0 shadow-sm border-danger h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-danger mb-3">Delete Account</h5>
+                    <p class="text-muted mb-3">
+                        If you delete your account, it cannot be recovered.
+                    </p>
+                    <form method="post" action="{% url 'users_delete_account' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete your account? This action cannot be undone.');">Delete Account</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 {% endblock %}

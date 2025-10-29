@@ -87,7 +87,6 @@ WSGI_APPLICATION = "config.wsgi.application"
 DEBUG_TOOLBAR_CONFIG = {"SHOW_TEMPLATE_CONTEXT": True}
 # --- Database ---
 # Uses DATABASE_URL on Heroku; falls back to local sqlite.
-# TODO: For production, we will need to switch this to Postgres.
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
