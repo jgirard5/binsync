@@ -1,3 +1,17 @@
+<!--
+Source / AI Citation
+Description: User profile dashboard template for Django Allauth management layout
+AI Use: ChatGPT on 10/18/2025
+Prompt Summary: Asked for assistance in creating a way to display user profile information while extending management template.
+-->
+
+<!--
+Source / AI Citation
+Description: Upload and display profile pic
+AI Use: Claude on 10/28/2025
+Prompt Summary: Asked for assistance in creating a way to display user profile pic and allows the user to select a picyure
+Also provided guiance for modifiying aws configuration, modles nd views-->
+
 {% extends "allauth/layouts/manage.html" %}
 {% load static %}
 {% block head_title %}Profile{% endblock %}
@@ -14,18 +28,35 @@
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
 
-                    <!-- Profile Avatar -->
+                    <!-- Profile Avatar with Upload -->
                     <div class="text-center mb-4">
                         {% if user_obj.profile.image %}
-                            <img src="{{ user.profile.image.url }}"
-                                 class="img-fluid rounded"
-                                 alt="Profile Image">
+                            <img src="{{ user_obj.profile.image.url }}"
+                                 alt="Profile Image"
+                                 class="rounded-circle mb-3"
+                                 style="width:120px; height:120px; object-fit:cover;">
                         {% else %}
                             <img src="{% static 'images/default-avatar.png' %}"
                                  alt="Default avatar"
-                                 class="rounded-circle"
+                                 class="rounded-circle mb-3"
                                  style="width:120px; height:120px; object-fit:cover;">
                         {% endif %}
+
+                        <!-- Image Upload Form -->
+                        <form method="post"
+                              action="{% url 'users_update_profile_image' %}"
+                              enctype="multipart/form-data"
+                              id="imageUploadForm">
+                            {% csrf_token %}
+                            <input type="file"
+                                   class="form-control form-control-sm d-none"
+                                   name="image"
+                                   id="profileImageInput"
+                                   accept="image/*">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="document.getElementById('profileImageInput').click()">
+                                Change Photo
+                            </button>
+                        </form>
                     </div>
 
                     <h5 class="card-title mb-3">Basic Information</h5>
@@ -69,6 +100,12 @@
         </div>
 
         <!-- Delete Account Card -->
+        <!--
+Source / AI Citation
+Description: Delete functionality
+AI Use: Claude Sonnet on 10/21/2025
+Prompt Summary: Asked for assistance in creating delete fucntionality
+-->
         <div class="col-12 col-lg-6">
             <div class="card border-0 shadow-sm border-danger h-100">
                 <div class="card-body">
@@ -84,5 +121,13 @@
             </div>
         </div>
     </div>
-{% endblock %}
 
+    <script>
+        // Auto-submit form when image is selected
+        document.getElementById('profileImageInput').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                document.getElementById('imageUploadForm').submit();
+            }
+        });
+    </script>
+{% endblock %}
