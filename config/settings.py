@@ -6,6 +6,7 @@ from django.urls import reverse_lazy
 from dotenv import load_dotenv
 
 load_dotenv()
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DEBUG = os.getenv("DEBUG", "False") == "True"
@@ -86,7 +87,6 @@ WSGI_APPLICATION = "config.wsgi.application"
 DEBUG_TOOLBAR_CONFIG = {"SHOW_TEMPLATE_CONTEXT": True}
 # --- Database ---
 # Uses DATABASE_URL on Heroku; falls back to local sqlite.
-# TODO: For production, we will need to switch this to Postgres.
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
@@ -107,7 +107,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
-# --- S3---
+# --- S3 ---
 USE_S3_MEDIA = os.getenv("AWS_STORAGE_BUCKET_NAME")
 
 if USE_S3_MEDIA:
