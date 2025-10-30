@@ -17,6 +17,8 @@ from . import routing
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+
 # Keeping this ASGI initialization here
 django_asgi = get_asgi_application()
 

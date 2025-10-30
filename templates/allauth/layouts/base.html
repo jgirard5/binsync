@@ -17,6 +17,19 @@ Prompt Summary: Used in conjunction with the Allauth template to create a base l
           integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <link rel="icon" href="{% static 'favicon.ico' %}">
+    <style>
+        .profile-pic-nav {
+            width: 36px;
+            height: 36px;
+            object-fit: cover;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .profile-pic-nav:hover {
+            opacity: 0.8;
+        }
+    </style>
 </head>
 <body>
 <div class="site-wrap">
@@ -33,13 +46,23 @@ Prompt Summary: Used in conjunction with the Allauth template to create a base l
                          alt="">
                 </a>
             {% endif %}
-            <div>
+            <div class="d-flex align-items-center gap-2">
                 {% if user.is_authenticated %}
                     {% if perms.core.view_admin_dashboard %}
                         <a class="btn btn-link btn-sm" href="{% url 'admin_dashboard' %}">Admin</a>
                     {% endif %}
                     <a class="btn btn-outline-secondary btn-sm" href="{% url 'account_logout' %}">Sign Out</a>
-                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'profile' %}">Manage Account</a>
+                    <a href="{% url 'profile' %}" title="Manage Account">
+                        {% if user.profile.image %}
+                            <img src="{{ user.profile.image.url }}"
+                                 alt="Profile"
+                                 class="rounded-circle profile-pic-nav">
+                        {% else %}
+                            <img src="{% static 'images/default-avatar.png' %}"
+                                 alt="Profile"
+                                 class="rounded-circle profile-pic-nav">
+                        {% endif %}
+                    </a>
                 {% else %}
                     <a class="btn btn-primary btn-sm" href="{% url 'account_login' %}">Sign In</a>
                     <a class="btn btn-outline-secondary btn-sm" href="{% url 'account_signup' %}">Sign Up</a>

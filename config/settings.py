@@ -45,8 +45,10 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.sites",
+    "django_cleanup.apps.CleanupConfig",
     "widget_tweaks",
     "debug_toolbar",
+    "storages",
 ]
 
 # --- Middleware (WhiteNoise right after SecurityMiddleware) ---
@@ -96,7 +98,6 @@ WSGI_APPLICATION = "config.wsgi.application"
 DEBUG_TOOLBAR_CONFIG = {"SHOW_TEMPLATE_CONTEXT": True}
 # --- Database ---
 # Uses DATABASE_URL on Heroku; falls back to local sqlite.
-# TODO: For production, we will need to switch this to Postgres.
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
@@ -112,10 +113,43 @@ USE_I18N = True
 USE_TZ = True
 
 # --- Static files for Heroku (WhiteNoise) ---
-STATIC_URL = "/static/"
+STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+
+# --- S3 ---
+USE_S3_MEDIA = os.getenv("AWS_STORAGE_BUCKET_NAME")
+
+if USE_S3_MEDIA:
+    # For Django 4.2+, use STORAGES instead of DEFAULT_FILE_STORAGE
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
+
+    # S3 Configuration
+    AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
+    AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
+    AWS_S3_REGION_NAME = os.getenv("AWS_S3_REGION_NAME", "us-east-2")
+    AWS_DEFAULT_ACL = None  # Use None instead of "private" for better security
+    AWS_QUERYSTRING_AUTH = True  # Generates signed URLs
+    AWS_S3_SIGNATURE_VERSION = "s3v4"  # Recommended for newer regions
+
+    # Critical: Set the MEDIA_URL to point to S3
+    AWS_S3_CUSTOM_DOMAIN = (
+        f"{AWS_STORAGE_BUCKET_NAME}.s3.{AWS_S3_REGION_NAME}.amazonaws.com"
+    )
+    MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
+
+else:
+    MEDIA_URL = "/media/"
+    MEDIA_ROOT = BASE_DIR / "media"
 
 # --- Security behind Heroku’s proxy ---
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -153,4 +187,18 @@ SOCIALACCOUNT_PROVIDERS = {
             "key": "",
         },
     }
+}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
 }

@@ -5,13 +5,56 @@
 # Prompt Summary: Discussed Django best practices for handling
 # profile updates and simplified the view logic for username changes.
 
+# Source / AI Citation
+# Description:  New User Onboarding
+# AI Use: ChatGPT on 10/26/2025
+# Prompt Summary: Asked how to create a welcome explainer of app
+# for first time users
+
+import logging
+
 from django.contrib import messages
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views import View
 
+from .forms import ProfileImageForm
+from .models import Profile
+
 User = get_user_model()
+logger = logging.getLogger(__name__)
+
+
+@login_required
+def welcome_seen_api(request):
+    if request.method != "POST":
+        return JsonResponse(
+            {"ok": False, "error": "POST required"}, status=405
+        )
+
+    # assumes you created apps.users.models.Profile with welcome_seen fields
+    if hasattr(request.user, "profile"):
+        profile = request.user.profile
+    else:
+        # this shouldn't happen since profiles should be made on user creation
+        # this will catch the edge case
+        return JsonResponse(
+            {"ok": False, "error": "Profile not associated with user."},
+            status=404,
+        )
+
+    if not profile.welcome_seen:
+        profile.welcome_seen = True
+        profile.welcome_seen_at = timezone.now()
+        profile.save(update_fields=["welcome_seen", "welcome_seen_at"])
+
+    # stop rendering the modal again in this session
+    request.session.pop("show_welcome", None)
+    return JsonResponse({"ok": True})
 
 
 class ProfileView(LoginRequiredMixin, View):
@@ -44,3 +87,75 @@ class UpdateNameView(LoginRequiredMixin, View):
         request.user.save()
         messages.success(request, "Name updated.")
         return redirect("profile")
+
+
+class UpdateProfileImageView(LoginRequiredMixin, View):
+    """Handle profile image uploads to S3"""
+
+    """
+    Source / AI Citation
+    Description: Upload and display profile pic
+    AI Use: Claude on 10/28/2025
+    Prompt Summary: Asked for assistance in creating a way to display
+    user profile pic and allows the user to select a picture
+    Also provided guidance for modifying aws configuration, models and views,
+    had help debugging which resulted in the use of logger
+    """
+
+    # noinspection PyMethodMayBeStatic
+    def post(self, request):
+        logger.info(
+            f"Profile image upload. FILES: {list(request.FILES.keys())}"
+        )
+
+        if "image" not in request.FILES:
+            messages.error(
+                request,
+                f"No image file found. FILES contains: "
+                f"{list(request.FILES.keys())}",
+            )
+            return redirect("profile")
+
+        if not hasattr(request, "user") or not request.user.is_authenticated:
+            messages.error(request, "User is not authenticated.")
+            return redirect("login")
+
+        profile, created = Profile.objects.get_or_create(user=request.user)
+        form = ProfileImageForm(request.POST, request.FILES, instance=profile)
+
+        if not form.is_valid():
+            logger.error("ProfileImageForm invalid: %s", form.errors)
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, f"{field}: {error}")
+            return redirect("profile")
+
+        # Django cleanup auto deletes old image when new one is saved
+        # No need to manually delete old image here
+        try:
+            saved_profile = form.save()
+            new_image_name = saved_profile.image.name
+            logger.info(f"Saved new profile image: {new_image_name}")
+            messages.success(request, "Profile image updated successfully.")
+
+        except Exception as e:
+            logger.error(f"Error saving image: {e}", exc_info=True)
+            messages.error(request, f"Error uploading image: {str(e)}")
+
+        return redirect("profile")
+
+
+@login_required
+def delete_account(request):
+    if request.method == "POST":
+        user = request.user
+        logout(request)
+        if hasattr(user, "profile") and user.profile.image:
+            user.profile.image.delete(save=False)
+        user.delete()
+        messages.success(
+            request, "Your account has been successfully deleted."
+        )
+        return redirect("home")
+
+    return redirect("users_profile")
