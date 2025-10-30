@@ -1,13 +1,76 @@
+from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import (
     LoginRequiredMixin,
     PermissionRequiredMixin,
 )
-from django.shortcuts import render
+from django.http import HttpResponseForbidden
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import TemplateView
+
+from .models import DirectMessage, Message
+
+User = get_user_model()
 
 
 def home(request):
     return render(request, "core/home.html")
+
+
+@LoginRequiredMixin
+def direct_message_list(request):
+    direct_messages = request.user.conversations.all().order_by("-created_at")
+    return render(
+        request,
+        "core/direct_message_list.html",
+        {"direct_messages": direct_messages},
+    )
+
+
+@LoginRequiredMixin
+def direct_message_detail(request, dm_id):
+    dm = get_object_or_404(Message, id=dm_id)
+    # Prevents a user from accessing a message they aren't a part of
+    if request.user not in dm.participants.all():
+        return HttpResponseForbidden(
+            "You are forbidden from accessing this direct message"
+        )
+    direct_messages = dm.messages.all().order_by("timestamp")
+    return render(
+        request,
+        "core/message_detail.html",
+        {
+            "message": dm,
+            "direct_messages": direct_messages,
+            "room_name": dm_id,
+        },
+    )
+
+
+# Create a message with another user
+@LoginRequiredMixin
+def direct_create_message(request, user_id):
+    target_user = get_object_or_404(User, id=user_id)
+    """
+    Prevents a user from making a message with themselves
+    """
+    if target_user == request.user:
+        return redirect("message_list")
+
+    preexisting_message = (
+        Message.objects.filter(participants=request.user)
+        .filter(participants=target_user)
+        .first()
+    )
+
+    if preexisting_message:
+        return redirect("message_detail", dm_id=preexisting_message.id)
+
+    # If the user isn't messaging themselves or an old chat,
+    # then they create a new one
+    dm = DirectMessage.objects.create()
+    dm.participants.add(request.user, target_user)
+
+    return redirect("message_detail", dm_id=dm.id)
 
 
 class UserDashboardView(LoginRequiredMixin, TemplateView):

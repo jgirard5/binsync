@@ -28,8 +28,6 @@ CSRF_TRUSTED_ORIGINS = [
     "https://b-26-recycling.herokuapp.com",
 ]
 
-ASGI_APPLICATION = "config.asgi.application"
-
 
 # --- Apps ---
 INSTALLED_APPS = [
@@ -85,6 +83,14 @@ TEMPLATES = [
         },
     },
 ]
+
+# --- Channel Configuration ---
+
+CHANNEL_LAYERS = {
+    "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+}
+
+ASGI_APPLICATION = "config.asgi.application"
 
 WSGI_APPLICATION = "config.wsgi.application"
 DEBUG_TOOLBAR_CONFIG = {"SHOW_TEMPLATE_CONTEXT": True}
