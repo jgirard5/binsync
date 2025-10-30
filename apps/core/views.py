@@ -7,7 +7,7 @@ from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import TemplateView
 
-from .models import DirectMessage, Message
+from .models import DirectMessage, GroupMessage, Message
 
 User = get_user_model()
 
@@ -44,6 +44,36 @@ def direct_message_detail(request, dm_id):
             "message": dm,
             "direct_messages": direct_messages,
             "room_name": dm_id,
+        },
+    )
+
+
+@LoginRequiredMixin
+def group_message_list(request):
+    group_messages = request.user.group_messages.all().order_by("-created_at")
+    return render(
+        request,
+        "core/group_message_list.html",
+        {"group_messages": group_messages},
+    )
+
+
+@LoginRequiredMixin
+def group_message_detail(request, group_id):
+    group = get_object_or_404(GroupMessage, id=group_id)
+    # Check for participants status
+    if request.user not in group.participants.all():
+        return HttpResponseForbidden(
+            "You are forbidden from accessing this group message"
+        )
+    messages = group.messages.all().order_by("timestamp")
+    return render(
+        request,
+        "core/group_message_detail.html",
+        {
+            "group": group,
+            "messages": messages,
+            "room_name": f"group_{group_id}",
         },
     )
 
