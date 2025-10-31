@@ -16,7 +16,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
         self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
         self.room_group_name = f"chat_{self.room_name}"
         user = self.scope["user"]
-        if not user.is_authenticated():
+        if not user.is_authenticated:
             await self.close()
             return
         await self.channel_layer.group_add(
