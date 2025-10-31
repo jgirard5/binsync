@@ -25,10 +25,11 @@ def direct_message_list(request):
     direct_messages = DirectMessage.objects.filter(
         models.Q(user1=request.user) | models.Q(user2=request.user)
     ).order_by("-created_at")
+    all_users = User.objects.exclude(id=request.user.id)
     return render(
         request,
         "core/direct_message_list.html",
-        {"direct_messages": direct_messages},
+        {"direct_messages": direct_messages, "all_users": all_users},
     )
 
 
@@ -43,11 +44,11 @@ def direct_message_detail(request, dm_id):
     messages = dm.messages.all().order_by("timestamp")
     return render(
         request,
-        "core/message_detail.html",
+        "core/direct_message_detail.html",
         {
             "dm": dm,
             "messages": messages,
-            "room_name": dm_id,
+            "room_name": f"dm_{dm_id}",
         },
     )
 

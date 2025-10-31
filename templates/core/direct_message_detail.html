@@ -35,6 +35,8 @@ Prompt Summary: Asked how to create a simple template that shows all messages be
 
 <script>
     const roomName = "{{ room_name }}";
+    console.log('Room name:', roomName);
+    console.log('WebSocket URL:', 'ws://' + window.location.host + '/ws/chat/' + roomName + '/');
     const chatSocket = new WebSocket(
         'ws://' + window.location.host + '/ws/chat/' + roomName + '/'
     );

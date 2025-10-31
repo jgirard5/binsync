@@ -4,6 +4,13 @@ Description: User dashboard page
 AI Use: ChatGPT on 10/18/2025
 Prompt Summary: Asked how to set up a basic user dashboard which would be accessible for regular users and admins.
 -->
+
+<!--
+Source / AI Citation
+Description: User dashboard page
+AI Use: Claude on 10/31/2025
+Prompt Summary: Asked how to create links on the user dashboard to group and direct messages
+-->
 {% extends "allauth/layouts/base.html" %}
 {% block head_title %}Dashboard{% endblock %}
 {% block content %}
@@ -12,9 +19,12 @@ Prompt Summary: Asked how to set up a basic user dashboard which would be access
         <p class="text-muted">Coming soon. You’re logged in as <strong>{{ request.user }}</strong>.</p>
 
         <div class="card mt-3">
-            <div class="card-body">
-                <p class="mb-0">Placeholder for: “My Pickup Requests”, account settings, etc.</p>
-            </div>
+          <div class="card-body">
+            <p class="mb-0">Placeholder for: "My Pickup Requests", account settings, etc.</p>
+            <hr>
+            <a href="{% url 'direct_message_list' %}" class="btn btn-primary me-2">My Direct Messages</a>
+            <a href="{% url 'group_message_list' %}" class="btn btn-secondary">My Group Chats</a>
+          </div>
         </div>
     </div>
     <!--
