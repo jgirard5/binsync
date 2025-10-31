@@ -7,6 +7,8 @@ from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import TemplateView
 
+from apps.core import models
+
 from .models import DirectMessage, GroupMessage, Message
 
 User = get_user_model()
@@ -97,12 +99,55 @@ def direct_create_message(request, user_id):
     if preexisting_message:
         return redirect("message_detail", dm_id=preexisting_message.id)
 
-    # If the user isn't messaging themselves or an old chat,
-    # then they create a new one
+    """
+    If the user isn't messaging themselves or an old chat,
+    then they create a new one
+    """
     dm = DirectMessage.objects.create()
     dm.participants.add(request.user, target_user)
 
     return redirect("message_detail", dm_id=dm.id)
+
+
+@LoginRequiredMixin
+def start_direct_message(request, user_id):
+    other_user = get_object_or_404(User, id=user_id)
+
+    # Check if user attempts to message themself
+    if other_user == request.user:
+        return redirect("dm_list")
+    """
+    Classify a message as already existing between
+    two users or not
+    """
+    existing_dm = DirectMessage.objects.filter(
+        models.Q(participant1=request.user, participant2=other_user)
+        | models.Q(participant1=other_user, participant2=request.user)
+    ).first()
+    if existing_dm:
+        return redirect("dm_detail", dm_id=existing_dm.id)
+    # Create new direct message
+    dm = DirectMessage.objects.create(
+        participant1=request.user, participant2=other_user
+    )
+    return redirect("dm_detail", dm_id=dm.id)
+
+
+@LoginRequiredMixin
+def create_group_message(request):
+    if request.method == "POST":
+        name = request.POST.get("name")
+        participant_ids = request.POST.getlist("participants")
+        group = GroupMessage.objects.create(name=name, created_by=request.user)
+        group.participants.add(request.user)
+        for user_id in participant_ids:
+            user = User.objects.get(id=user_id)
+            group.participants.add(user)
+
+        return redirect("group_chat_detail", group_id=group.id)
+    # GET request
+    users = User.objects.exclude(id=request.user.id)
+    return render(request, "core/create_group_chat.html", {"users": users})
 
 
 class UserDashboardView(LoginRequiredMixin, TemplateView):
