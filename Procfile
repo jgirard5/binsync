@@ -1,2 +1,2 @@
-release: python manage.py migrate
-web: gunicorn config.wsgi --log-file -
+release: python manage.py migrate --noinput
+web: daphne -b 0.0.0.0 -p ${PORT:-8000} config.asgi:application
