@@ -189,6 +189,8 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
+SOCIALACCOUNT_AUTO_SIGNUP = False
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
