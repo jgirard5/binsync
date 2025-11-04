@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.sites",
     "django_cleanup.apps.CleanupConfig",
+    "django_icons",
     "widget_tweaks",
     "debug_toolbar",
     "storages",
@@ -203,5 +204,14 @@ LOGGING = {
     "root": {
         "handlers": ["console"],
         "level": "INFO",
+    },
+}
+
+DJANGO_ICONS = {
+    "ICONS": {
+        "info": {"name": "hgi-stroke hgi-information-circle"},
+        "trash": {"name": "hgi-stroke hgi-delete-02"},
+        "chat": {"name": "hgi-stroke hgi-message-01"},
+        "people": {"name": "hgi-stroke hgi-user-group"},
     },
 }

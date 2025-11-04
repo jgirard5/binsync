@@ -11,79 +11,99 @@ Description: User dashboard page
 AI Use: Claude on 10/31/2025
 Prompt Summary: Asked how to create links on the user dashboard to group and direct messages
 -->
+
+<!--
+Source / AI Citation
+Description: User dashboard redesign
+AI Use: Claude Code on 11/04/2025
+Prompt Summary: Redesigned dashboard with card layout for better UX/UI
+-->
 {% extends "allauth/layouts/base.html" %}
+{% load static icons %}
 {% block head_title %}Dashboard{% endblock %}
 {% block content %}
     <div class="container py-4">
-        <h1 class="h3">User Dashboard</h1>
-        <p class="text-muted">Coming soon. You’re logged in as <strong>{{ request.user }}</strong>.</p>
+        <div class="mb-4">
+            <h1 class="h2 mb-1">Welcome back, {{ request.user.first_name|default:request.user.username }}!</h1>
+            <p class="text-muted">What would you like to do today?</p>
+        </div>
 
-        <div class="card mt-3">
-          <div class="card-body">
-            <p class="mb-0">Placeholder for: "My Pickup Requests", account settings, etc.</p>
-            <hr>
-            <a href="{% url 'direct_message_list' %}" class="btn btn-primary me-2">My Direct Messages</a>
-            <a href="{% url 'group_message_list' %}" class="btn btn-secondary">My Group Chats</a>
-          </div>
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-0" style="border-left: 4px solid #0d6efd !important;">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div
+                                class="bg-primary bg-opacity-10 rounded-3 me-3 d-flex align-items-center justify-content-center"
+                                style="width: 64px; height: 64px;">
+                                <span class="text-primary" style="font-size: 32px;">
+                                    {% icon 'trash' %}
+                                </span>
+                            </div>
+                            <h5 class="card-title mb-0 fw-semibold">Pickup Listings</h5>
+                        </div>
+                        <p class="card-text text-muted mb-3">Browse available trash and recycling pickups in your area,
+                            or post your own pickup request.</p>
+                        <a href="{% url 'pickup_list' %}" class="btn btn-primary w-100">View Listings</a>
+                        <a href="{% url 'pickup_create' %}" class="btn btn-outline-primary w-100 mt-2">Post a Pickup</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card shadow-sm border-0" style="border-left: 4px solid #6c757d !important;">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div
+                                class="bg-secondary bg-opacity-10 rounded-3 me-3 d-flex align-items-center justify-content-center"
+                                style="width: 64px; height: 64px;">
+                                <span class="text-secondary" style="font-size: 32px;">
+                                    {% icon 'chat' %}
+                                </span>
+                            </div>
+                            <h5 class="card-title mb-0 fw-semibold">Direct Messages</h5>
+                        </div>
+                        <p class="card-text text-muted mb-3">Connect directly with other users to arrange pickups and
+                            coordinate details.</p>
+                        <a href="{% url 'direct_message_list' %}" class="btn btn-secondary w-100">View Messages</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card shadow-sm border-0" style="border-left: 4px solid #6f42c1 !important;">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
+                                 style="width: 64px; height: 64px; background-color: rgba(111, 66, 193, 0.1);">
+                                <span style="color: #6f42c1; font-size: 32px;">
+                                    {% icon 'people' %}
+                                </span>
+                            </div>
+                            <h5 class="card-title mb-0 fw-semibold">Group Chats</h5>
+                        </div>
+                        <p class="card-text text-muted mb-3">Join or create group chats to discuss recycling topics and
+                            coordinate with multiple users.</p>
+                        <a href="{% url 'group_message_list' %}" class="btn w-100"
+                           style="background-color: #6f42c1; color: white;">View Groups</a>
+                        <a href="{% url 'create_group_message' %}" class="btn btn-outline-secondary w-100 mt-2"
+                           style="border-color: #6f42c1; color: #6f42c1;">Create Group</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-light border">
+            <div class="d-flex align-items-center">
+                <span class="me-3 flex-shrink-0 text-primary" style="font-size: 24px;">
+                    {% icon 'info' %}
+                </span>
+                <div>
+                    <strong>Need help getting started?</strong> Check out the pickup listings to find drivers, or post
+                    your own pickup to get your recycling transported!
+                </div>
+            </div>
         </div>
     </div>
-    <!--
-Source / AI Citation
-Description: New User Onboarding
-AI Use: ChatGPT on 10/26/2025
-Prompt Summary: Asked how to create a welcome explainer of app for first time users
--->
-    {% if request.user.is_authenticated and request.session.show_welcome %}
-<div class="modal fade" id="welcomeModal" tabindex="-1" aria-labelledby="welcomeLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content p-4 text-center">
-      <h4 class="mb-3" id="welcomeLabel">Welcome to your new favorite recycling tool!</h4>
-      {% if perms.core.view_admin_dashboard %}
-      <p class="mb-4">
-        Hi {{ request.user.first_name|default:request.user.username }}! We at BinSync are glad to have you join our team as an admin!<br>
-        If you need help disposing of trash and recycling, you've come to the right place. If you would like to make some extra cash by transporting recycling or trash for others, then you've also come to the right place!
-        <br><br>
-        Your admin tasks include:<br>
-        * moderate direct messages across the app<br>
-        * remove messages and accounts that are out of accordance with community standards<br>
-        * answer questions and help community members
-      </p>
-      {% else %}
-      <p class="mb-4">
-        Hi {{ request.user.first_name|default:request.user.username }}! We at BinSync are glad to have you!<br>
-        If you need help disposing of trash and recycling, you've come to the right place. If you would like to make some extra cash by transporting recycling or trash for others, then you've also come to the right place!
-        <br><br>
-        We connect to-be recyclers with drivers willing to transport their waste to centers.
-        <br><br>
-        With our app, you can:<br>
-        * find potential drivers and users in your area<br>
-        * arrange waste pickups via direct messaging<br>
-        * have fun and do good for the planet!
-      </p>
-      {% endif %}
-      <button type="button" class="btn btn-primary" id="welcomeContinue">Let’s Go →</button>
-    </div>
-  </div>
-</div>
-
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  const modalEl = document.getElementById("welcomeModal");
-  const modal = new bootstrap.Modal(modalEl);
-  modal.show();
-
-  async function markSeen() {
-    await fetch("{% url 'welcome_seen_api' %}", {
-      method: "POST",
-      headers: { "X-CSRFToken": "{{ csrf_token }}", "Accept": "application/json" }
-    });
-  }
-
-  document.getElementById("welcomeContinue").addEventListener("click", async () => {
-    await markSeen();
-    modal.hide();
-  });
-});
-</script>
-{% endif %}
+    {% include "core/includes/welcome_modal.html" %}
 {% endblock %}
