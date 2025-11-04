@@ -1,0 +1,39 @@
+<!--
+Source / AI Citation
+Description: Pickup listing delete confirmation page
+AI Use: Claude Code on 11/03/2025
+Prompt Summary: Requested implementation of a comprehensive pickup listings
+feature to replace the unused PickupRequest model from core app
+-->
+{% extends "allauth/layouts/base.html" %}
+{% block content %}
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h3 class="mb-0">Confirm Deletion</h3>
+                    </div>
+                    <div class="card-body">
+                        <h5>Are you sure you want to delete this pickup listing?</h5>
+                        <div class="alert alert-warning mt-3">
+                            <strong>{{ pickup.title }}</strong>
+                            <p class="mb-0">This action cannot be undone.</p>
+                        </div>
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                                <a href="{% url 'pickup_detail' pickup.pk %}" class="btn btn-outline-secondary">
+                                    Cancel
+                                </a>
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="bi bi-trash"></i> Yes, Delete
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
