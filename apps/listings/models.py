@@ -65,9 +65,7 @@ class Pickup(models.Model):
     class Meta:
         ordering = ["-created_at"]
         permissions = [
-            ("view_admin_dashboard", "Can view admin dashboard"),
             ("approve_pickup", "Can approve pickup requests"),
-            ("manage_users", "Can manage users"),
         ]
         indexes = [
             models.Index(fields=["status", "-created_at"]),

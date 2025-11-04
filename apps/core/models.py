@@ -60,3 +60,15 @@ class Message(models.Model):
 
     def __str__(self):
         return f"Message from {self.sender.username}"
+
+
+class CorePermissions(models.Model):
+    """App level permissions"""
+
+    class Meta:
+        managed = False  # No database table
+        default_permissions = ()  # Don't create default add/change/delete/view
+        permissions = [
+            ("view_admin_dashboard", "Can view admin dashboard"),
+            ("manage_users", "Can manage users"),
+        ]
