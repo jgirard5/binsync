@@ -33,6 +33,7 @@ CSRF_TRUSTED_ORIGINS = [
 INSTALLED_APPS = [
     "apps.core",
     "apps.users",
+    "apps.listings",
     "allauth",
     "allauth.account",
     "allauth.socialaccount",

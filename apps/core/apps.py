@@ -13,17 +13,17 @@ def create_roles(sender, **kwargs):
     from django.contrib.auth.models import Group, Permission
     from django.contrib.contenttypes.models import ContentType
 
-    from apps.core.models import PickupRequest
+    from apps.listings.models import Pickup
 
     regular_group, _ = Group.objects.get_or_create(name="regular")
     admin_group, _ = Group.objects.get_or_create(name="admin")
 
-    ct = ContentType.objects.get_for_model(PickupRequest)
+    ct = ContentType.objects.get_for_model(Pickup)
     perms = Permission.objects.filter(
         content_type=ct,
         codename__in=[
             "view_admin_dashboard",
-            "approve_pickuprequest",
+            "approve_pickup",
             "manage_users",
         ],
     )

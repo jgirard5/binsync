@@ -1,0 +1,229 @@
+# Source / AI Citation
+# Description: Views for pickup listings
+# AI Use: Claude Code on 11/03/2025
+# Prompt Summary: Requested implementation of a comprehensive pickup listings
+# feature to replace the unused PickupRequest model from core app
+
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse_lazy
+from django.views import View
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    ListView,
+    UpdateView,
+)
+
+from .forms import PickupFilterForm, PickupForm, PickupImageFormSet
+from .models import Pickup
+
+
+class PickupListView(ListView):
+    model = Pickup
+    template_name = "listings/pickup_list.html"
+    context_object_name = "pickups"
+    paginate_by = 12
+
+    def get_queryset(self):
+        queryset = Pickup.objects.select_related(
+            "posted_by", "assigned_to"
+        ).prefetch_related("images")
+
+        status = self.request.GET.get("status")
+        min_price = self.request.GET.get("min_price")
+        max_price = self.request.GET.get("max_price")
+        search = self.request.GET.get("search")
+        sort_by = self.request.GET.get("sort_by", "-created_at")
+
+        if status:
+            queryset = queryset.filter(status=status)
+
+        if min_price:
+            queryset = queryset.filter(price__gte=min_price)
+
+        if max_price:
+            queryset = queryset.filter(price__lte=max_price)
+
+        if search:
+            queryset = queryset.filter(
+                Q(title__icontains=search)
+                | Q(description__icontains=search)
+                | Q(address__icontains=search)
+            )
+
+        if sort_by:
+            queryset = queryset.order_by(sort_by)
+
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["filter_form"] = PickupFilterForm(self.request.GET or None)
+        context["search_query"] = self.request.GET.get("search", "")
+        return context
+
+
+class PickupDetailView(DetailView):
+    model = Pickup
+    template_name = "listings/pickup_detail.html"
+    context_object_name = "pickup"
+
+    def get_queryset(self):
+        return Pickup.objects.select_related(
+            "posted_by", "assigned_to"
+        ).prefetch_related("images")
+
+
+class PickupCreateView(LoginRequiredMixin, CreateView):
+    model = Pickup
+    form_class = PickupForm
+    template_name = "listings/pickup_form.html"
+    success_url = reverse_lazy("pickup_list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.POST:
+            context["image_formset"] = PickupImageFormSet(
+                self.request.POST, self.request.FILES
+            )
+        else:
+            context["image_formset"] = PickupImageFormSet()
+        return context
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        image_formset = context["image_formset"]
+
+        form.instance.posted_by = self.request.user
+
+        if form.is_valid() and image_formset.is_valid():
+            self.object = form.save()
+            image_formset.instance = self.object
+            image_formset.save()
+            messages.success(
+                self.request, "Pickup listing created successfully!"
+            )
+            return redirect(self.success_url)
+        else:
+            return self.form_invalid(form)
+
+
+class PickupUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    model = Pickup
+    form_class = PickupForm
+    template_name = "listings/pickup_form.html"
+
+    def test_func(self):
+        pickup = self.get_object()
+        return pickup.can_be_edited_by(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.POST:
+            context["image_formset"] = PickupImageFormSet(
+                self.request.POST, self.request.FILES, instance=self.object
+            )
+        else:
+            context["image_formset"] = PickupImageFormSet(instance=self.object)
+        context["is_update"] = True
+        return context
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        image_formset = context["image_formset"]
+
+        if form.is_valid() and image_formset.is_valid():
+            self.object = form.save()
+            image_formset.save()
+            messages.success(self.request, "Pickup listing updated!")
+            return redirect("pickup_detail", pk=self.object.pk)
+        else:
+            return self.form_invalid(form)
+
+    def get_success_url(self):
+        return reverse_lazy("pickup_detail", kwargs={"pk": self.object.pk})
+
+
+class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    model = Pickup
+    template_name = "listings/pickup_confirm_delete.html"
+    success_url = reverse_lazy("pickup_list")
+
+    def test_func(self):
+        """Used to check whether a user can delete a given pickup"""
+        pickup = self.get_object()
+        return pickup.can_be_edited_by(self.request.user)
+
+    def delete(self, request, *args, **kwargs):
+        messages.success(request, "Pickup listing deleted successfully!")
+        return super().delete(request, *args, **kwargs)
+
+
+class AssignPickupView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        pickup = get_object_or_404(Pickup, pk=pk)
+
+        if pickup.assign_to_user(request.user):
+            messages.success(
+                request,
+                f"You've been assigned to pickup: {pickup.title}",
+            )
+        else:
+            messages.error(
+                request,
+                "Unable to assign this pickup. It may no longer be available.",
+            )
+
+        return redirect("pickup_detail", pk=pk)
+
+
+class CompletePickupView(LoginRequiredMixin, View):
+
+    # noinspection PyMethodMayBeStatic
+    def post(self, request, pk):
+        pickup = get_object_or_404(Pickup, pk=pk)
+
+        if pickup.mark_completed(request.user):
+            messages.success(
+                request, f"Pickup '{pickup.title}' marked as completed!"
+            )
+        else:
+            messages.error(
+                request,
+                "Unable to complete this pickup. You must be assigned to it.",
+            )
+
+        return redirect("pickup_detail", pk=pk)
+
+
+class MyPickupsView(LoginRequiredMixin, ListView):
+    model = Pickup
+    template_name = "listings/my_pickups.html"
+    context_object_name = "pickups"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["posted_pickups"] = (
+            Pickup.objects.filter(posted_by=self.request.user)
+            .select_related("assigned_to")
+            .prefetch_related("images")
+            .order_by("-created_at")
+        )
+
+        context["assigned_pickups"] = (
+            Pickup.objects.filter(assigned_to=self.request.user)
+            .select_related("posted_by")
+            .prefetch_related("images")
+            .order_by("-created_at")
+        )
+
+        return context
+
+    def get_queryset(self):
+        # Return empty queryset as we're using context data
+        return Pickup.objects.none()
