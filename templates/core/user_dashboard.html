@@ -30,13 +30,11 @@ Prompt Summary: Redesigned dashboard with card layout for better UX/UI
 
         <div class="row g-3 mb-4">
             <div class="col-12">
-                <div class="card shadow-sm border-0" style="border-left: 4px solid #0d6efd !important;">
+                <div class="card dashboard-card shadow-sm border-0 card-border-primary">
                     <div class="card-body">
                         <div class="d-flex align-items-center mb-3">
-                            <div
-                                class="bg-primary bg-opacity-10 rounded-3 me-3 d-flex align-items-center justify-content-center"
-                                style="width: 64px; height: 64px;">
-                                <span class="text-primary" style="font-size: 32px;">
+                            <div class="icon-box icon-box-primary me-3">
+                                <span class="text-primary icon-size-large">
                                     {% icon 'trash' %}
                                 </span>
                             </div>
@@ -49,53 +47,11 @@ Prompt Summary: Redesigned dashboard with card layout for better UX/UI
                     </div>
                 </div>
             </div>
-
-            <div class="col-12">
-                <div class="card shadow-sm border-0" style="border-left: 4px solid #6c757d !important;">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div
-                                class="bg-secondary bg-opacity-10 rounded-3 me-3 d-flex align-items-center justify-content-center"
-                                style="width: 64px; height: 64px;">
-                                <span class="text-secondary" style="font-size: 32px;">
-                                    {% icon 'chat' %}
-                                </span>
-                            </div>
-                            <h5 class="card-title mb-0 fw-semibold">Direct Messages</h5>
-                        </div>
-                        <p class="card-text text-muted mb-3">Connect directly with other users to arrange pickups and
-                            coordinate details.</p>
-                        <a href="{% url 'direct_message_list' %}" class="btn btn-secondary w-100">View Messages</a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12">
-                <div class="card shadow-sm border-0" style="border-left: 4px solid #6f42c1 !important;">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="rounded-3 me-3 d-flex align-items-center justify-content-center"
-                                 style="width: 64px; height: 64px; background-color: rgba(111, 66, 193, 0.1);">
-                                <span style="color: #6f42c1; font-size: 32px;">
-                                    {% icon 'people' %}
-                                </span>
-                            </div>
-                            <h5 class="card-title mb-0 fw-semibold">Group Chats</h5>
-                        </div>
-                        <p class="card-text text-muted mb-3">Join or create group chats to discuss recycling topics and
-                            coordinate with multiple users.</p>
-                        <a href="{% url 'group_message_list' %}" class="btn w-100"
-                           style="background-color: #6f42c1; color: white;">View Groups</a>
-                        <a href="{% url 'create_group_message' %}" class="btn btn-outline-secondary w-100 mt-2"
-                           style="border-color: #6f42c1; color: #6f42c1;">Create Group</a>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <div class="alert alert-light border">
             <div class="d-flex align-items-center">
-                <span class="me-3 flex-shrink-0 text-primary" style="font-size: 24px;">
+                <span class="me-3 flex-shrink-0 text-primary icon-size-medium">
                     {% icon 'info' %}
                 </span>
                 <div>

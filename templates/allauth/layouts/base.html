@@ -6,6 +6,13 @@ Source: Adapted from Allauth example templates
 AI Use: ChatGPT on 10/16/2025
 Prompt Summary: Used in conjunction with the Allauth template to create a base layout that worked for this project.
 -->
+
+<!--
+Source / AI Citation
+Description: Updated navbar and footer design
+AI Use: Claude Code on 11/04/2025
+Prompt Summary: Modernized navbar and footer to match dashboard aesthetic
+-->
 {% load static %}
 <!doctype html>
 <html lang="en">
@@ -13,71 +20,107 @@ Prompt Summary: Used in conjunction with the Allauth template to create a base l
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>BinSync</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'css/bootstrap-custom.css' %}">
     <link rel="stylesheet" href="https://use.hugeicons.com/font/icons.css"/>
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <link rel="icon" href="{% static 'favicon.ico' %}">
-    <style>
-        .profile-pic-nav {
-            width: 36px;
-            height: 36px;
-            object-fit: cover;
-            cursor: pointer;
-            transition: opacity 0.2s;
-        }
-
-        .profile-pic-nav:hover {
-            opacity: 0.8;
-        }
-    </style>
 </head>
 <body>
 <div class="site-wrap">
-    <nav class="navbar navbar-light bg-white border-bottom">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
         <div class="container">
             {% if user.is_authenticated %}
-                <a class="navbar-brand" href="{% url 'user_dashboard' %}">
-                    <img style="height: 31px; width: auto; align-content: center" src="{% static 'nav_logo.png' %}"
-                         alt="">
+                <a class="navbar-brand fw-bold" href="{% url 'user_dashboard' %}">
+                    <img class="navbar-logo" src="{% static 'images/nav_logo.svg' %}" alt="BinSync">
                 </a>
             {% else %}
-                <a class="navbar-brand" href="{% url 'home' %}">
-                    <img style="height: 31px; width: auto; align-content: center" src="{% static 'nav_logo.png' %}"
-                         alt="">
+                <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+                    <img class="navbar-logo" src="{% static 'images/nav_logo.svg' %}" alt="BinSync">
                 </a>
             {% endif %}
-            <div class="d-flex align-items-center gap-2">
-                {% if user.is_authenticated %}
-                    {% if perms.core.view_admin_dashboard %}
-                        <a class="btn btn-link btn-sm" href="{% url 'admin_dashboard' %}">Admin</a>
-                    {% endif %}
-                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'account_logout' %}">Sign Out</a>
-                    <a href="{% url 'profile' %}" title="Manage Account">
-                        {% if user.profile.image %}
-                            <img src="{{ user.profile.image.url }}"
-                                 alt="Profile"
-                                 class="rounded-circle profile-pic-nav">
-                        {% else %}
-                            <img src="{% static 'images/default-avatar.png' %}"
-                                 alt="Profile"
-                                 class="rounded-circle profile-pic-nav">
+
+            {% if user.is_authenticated %}
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link-custom" href="{% url 'pickup_list' %}">Listings</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link-custom" href="{% url 'direct_message_list' %}">Messages</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link-custom" href="{% url 'group_message_list' %}">Groups</a>
+                        </li>
+                        {% if perms.core.view_admin_dashboard %}
+                            <li class="nav-item">
+                                <a class="btn btn-outline-primary btn-sm ms-lg-2" href="{% url 'admin_dashboard' %}">Admin
+                                    Dashboard</a>
+                            </li>
                         {% endif %}
-                    </a>
-                {% else %}
-                    <a class="btn btn-primary btn-sm" href="{% url 'account_login' %}">Sign In</a>
-                    <a class="btn btn-outline-secondary btn-sm" href="{% url 'account_signup' %}">Sign Up</a>
-                {% endif %}
-            </div>
+                        <li class="nav-item ms-lg-2 dropdown">
+                            <a class="dropdown-toggle profile-dropdown-toggle" href="#" role="button"
+                               id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                {% if user.profile.image %}
+                                    <img src="{{ user.profile.image.url }}"
+                                         alt="Profile"
+                                         class="rounded-circle profile-pic-nav">
+                                {% else %}
+                                    <img src="{% static 'images/default-avatar.png' %}"
+                                         alt="Profile"
+                                         class="rounded-circle profile-pic-nav">
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                                <li><a class="dropdown-item" href="{% url 'profile' %}">
+                                    <i class="hgi-stroke hgi-user me-2"></i>Manage Account
+                                </a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'account_logout' %}">
+                                    <i class="hgi-stroke hgi-logout-03 me-2"></i>Sign Out
+                                </a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            {% else %}
+                <div class="d-flex align-items-center gap-2">
+                    <a class="btn btn-primary btn-sm px-3" href="{% url 'account_login' %}">Sign In</a>
+                    <a class="btn btn-outline-accent btn-sm px-3" href="{% url 'account_signup' %}">Sign Up</a>
+                </div>
+            {% endif %}
         </div>
     </nav>
 
-    {% block body %}
-        {% block content %}{% endblock %}
-    {% endblock %}
+    <div class="content-wrap">
 
-    <footer class="bg-white border-top py-3">
-        <div class="container small text-muted">@ Group B-26</div>
+        {% block body %}
+            {% block content %}{% endblock %}
+        {% endblock %}
+
+    </div>
+
+    <footer class="border-top py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="d-flex align-items-center mb-3 mb-lg-0">
+                        <img class="footer-logo me-3" src="{% static 'images/nav_logo.svg' %}" alt="BinSync">
+                        <span class="text-muted small">Making recycling easier, one pickup at a time.</span>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <p class="text-muted small mb-1">&copy; 2025 Group B-26</p>
+                    <p class="text-muted small mb-0">Built with Django & Bootstrap</p>
+                </div>
+            </div>
+        </div>
     </footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
