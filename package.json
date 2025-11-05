@@ -6,7 +6,7 @@
         "build:css": "sass static/scss/custom.scss static/css/bootstrap-custom.css --style compressed",
         "watch:css": "sass --watch static/scss/custom.scss:static/css/bootstrap-custom.css"
     },
-    "devDependencies": {
+    "dependencies": {
         "bootstrap": "^5.3.3",
         "sass": "^1.71.1"
     }
