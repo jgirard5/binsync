@@ -4,7 +4,8 @@
     "description": "BinSync - Django Bootstrap Project",
     "scripts": {
         "build:css": "sass static/scss/custom.scss static/css/bootstrap-custom.css --style compressed",
-        "watch:css": "sass --watch static/scss/custom.scss:static/css/bootstrap-custom.css"
+        "watch:css": "sass --watch static/scss/custom.scss:static/css/bootstrap-custom.css",
+        "heroku-postbuild": "npm run build:css"
     },
     "dependencies": {
         "bootstrap": "^5.3.3",
