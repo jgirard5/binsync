@@ -1,0 +1,13 @@
+{
+    "name": "binsync",
+    "version": "1.0.0",
+    "description": "BinSync - Django Bootstrap Project",
+    "scripts": {
+        "build:css": "sass static/scss/custom.scss static/css/bootstrap-custom.css --style compressed",
+        "watch:css": "sass --watch static/scss/custom.scss:static/css/bootstrap-custom.css"
+    },
+    "devDependencies": {
+        "bootstrap": "^5.3.3",
+        "sass": "^1.71.1"
+    }
+}

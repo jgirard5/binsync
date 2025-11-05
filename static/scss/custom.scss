@@ -1,0 +1,38 @@
+// Custom Bootstrap Theme
+$primary: #135E4B;
+$secondary: #CCDCDB;
+$success: #4CB572;
+$info: #A1D8B5;
+$warning: #FFC107;
+$danger: #DC3545;
+
+// Custom accent color
+$accent: #4CB572;
+
+// Import Bootstrap after color vars are defined so that we override Bootstrap defaults
+@import "../../node_modules/bootstrap/scss/bootstrap";
+
+// Accent Components
+.btn-accent {
+    @include button-variant($accent, $accent);
+}
+
+.btn-outline-accent {
+    @include button-outline-variant($accent);
+}
+
+.text-accent {
+    color: $accent !important;
+}
+
+.bg-accent {
+    background-color: $accent !important;
+}
+
+.bg-accent-light {
+    background-color: rgba($accent, 0.1) !important;
+}
+
+.bg-primary-light {
+    background-color: rgba($primary, 0.1) !important;
+}
