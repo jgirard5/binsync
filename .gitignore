@@ -180,6 +180,6 @@ yarn-error.log*
 package-lock.json
 
 # Compiled CSS (generated from Sass)
-static/css/bootstrap-custom.css
-static/css/bootstrap-custom.css.map
+# static/css/bootstrap-custom.css
+# static/css/bootstrap-custom.css.map
 
