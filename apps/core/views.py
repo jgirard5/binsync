@@ -1,15 +1,25 @@
+# Source / AI Citation
+# Description: Report System for Content
+# AI Use: CHATGPT Code on 11/13/2025
+# Prompt Summary: Requested implementation of
+# a reporting system to work for listings and messages
+
+
 from django.contrib.auth import get_user_model
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import (
     LoginRequiredMixin,
     PermissionRequiredMixin,
 )
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import TemplateView
 
-from .models import DirectMessage, GroupMessage
+from apps.listings.models import Pickup
+
+from .models import DirectMessage, GroupMessage, Message, Report
 
 User = get_user_model()
 
@@ -130,3 +140,127 @@ class AdminDashboardView(PermissionRequiredMixin, TemplateView):
     permission_required = "core.view_admin_dashboard"
     raise_exception = True
     template_name = "core/admin_dashboard.html"
+
+
+@login_required
+def submit_report(request):
+    if request.method == "POST":
+        obj_id = request.POST.get("object_id")
+        obj_type = request.POST.get("object_type")
+        details = request.POST.get("details") or ""  # prevent NULL issues
+
+        model_map = {
+            "message": Message,
+            "pickup": Pickup,
+        }
+
+        model = model_map.get(obj_type)
+        content_obj = get_object_or_404(model, id=obj_id)
+        _ = content_obj
+        Report.objects.create(
+            content_type=ContentType.objects.get_for_model(model),
+            object_id=obj_id,
+            reporter=request.user,
+            details=details,
+        )
+
+    return redirect(request.META.get("HTTP_REFERER", "messages"))
+
+
+def get_user_from_object(obj):
+    """Extract the owner of a message or listing."""
+    if not obj:
+        return None
+
+    for field in ["user", "sender", "owner", "author", "posted_by"]:
+        if hasattr(obj, field):
+            return getattr(obj, field)
+
+    return None
+
+
+@login_required
+def admin_reports(request):
+    reports = Report.objects.select_related(
+        "reporter", "content_type"
+    ).order_by("-created_at")
+
+    # Attach reported user to each report
+    for report in reports:
+        report.reported_user = get_user_from_object(report.content_object)
+
+    return render(request, "core/admin_reports.html", {"reports": reports})
+
+
+@login_required
+def resolve_report(request, pk):
+    report = get_object_or_404(Report, pk=pk)
+    report.resolved = True
+    report.action_taken = "Marked resolved"
+    report.save()
+    return redirect("admin_reports")
+
+
+@login_required
+@permission_required("core.view_admin_dashboard", raise_exception=True)
+def delete_reported_content(request, pk):
+    report = get_object_or_404(Report, pk=pk)
+    obj = report.content_object
+
+    # Delete the content safely
+    if obj:
+        obj.delete()
+
+    # Do NOT auto-resolve the report
+    Report.objects.filter(pk=pk).update(action_taken="Content deleted")
+
+    return redirect("admin_reports")
+
+
+@login_required
+def suspend_user_from_report(request, pk):
+    report = get_object_or_404(Report, pk=pk)
+    obj = report.content_object
+
+    # auto-detect the user
+    user = None
+    for field in ["user", "sender", "owner", "author", "posted_by"]:
+        if hasattr(obj, field):
+            user = getattr(obj, field)
+            break
+
+    if user:
+        user.is_active = False
+        user.save()
+
+    # do NOT resolve
+    report.action_taken = (
+        f"Suspended user {user.username}" if user else "Suspended user"
+    )
+    report.save()
+
+    return redirect("admin_reports")
+
+
+@login_required
+def reinstate_user_from_report(request, pk):
+    report = get_object_or_404(Report, pk=pk)
+    obj = report.content_object
+
+    user = None
+    for field in ["user", "sender", "owner", "author", "posted_by"]:
+        if hasattr(obj, field):
+            user = getattr(obj, field)
+            break
+
+    if user:
+        user.is_active = True
+        user.save()
+
+    # do NOT resolve
+    report.action_taken = (
+        f"Reinstated user {user.username}" if user else "Reinstated user"
+    )
+    report.save()
+
+    return redirect("admin_reports")

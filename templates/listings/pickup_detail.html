@@ -5,6 +5,12 @@ AI Use: Claude Code on 11/03/2025
 Prompt Summary: Requested implementation of a comprehensive pickup listings
 feature to replace the unused PickupRequest model from core app
 -->
+<!--
+Source / AI Citation
+Description: Report System for Content
+AI Use: CHATGPT Code on 11/13/2025
+Prompt Summary: Requested implementation of a reporting system to work for listings and messages
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static %}
 {% block content %}
@@ -74,6 +80,13 @@ feature to replace the unused PickupRequest model from core app
                 <hr>
                 <div class="d-grid gap-2">
                     {% if user.is_authenticated %}
+                    {% if user.is_authenticated and pickup.posted_by != user %}
+                    <button class="btn btn-outline-danger w-100 mt-3"
+                        data-bs-toggle="modal"
+                        data-bs-target="#reportPickupModal">
+                        <i class="bi bi-flag"></i> Report Listing
+                    </button>
+                    {% endif %}
                         {% if pickup.posted_by == user %}
                             <a href="{% url 'pickup_update' pickup.pk %}" class="btn btn-warning">
                                 <i class="bi bi-pencil"></i> Edit Listing
@@ -125,7 +138,32 @@ feature to replace the unused PickupRequest model from core app
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
+<!-- Report Listing Modal -->
+<div class="modal fade" id="reportPickupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form method="post" action="{% url 'submit_report' %}">
+          {% csrf_token %}
+          <div class="modal-header">
+            <h5 class="modal-title">Report Listing</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+  
+          <div class="modal-body">
+            <input type="hidden" name="object_type" value="pickup">
+            <input type="hidden" name="object_id" value="{{ pickup.id }}">
+  
+            <label class="form-label">Reason</label>
+            <textarea name="details" class="form-control" rows="4" required></textarea>
+          </div>
+  
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger">Submit Report</button>
+          </div>
+        </form>
+      </div>
     </div>
+  </div>
+  
 {% endblock %}

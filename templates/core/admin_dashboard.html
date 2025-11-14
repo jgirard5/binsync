@@ -4,6 +4,12 @@ Description: Admin dashboard page
 AI Use: ChatGPT on 10/18/2025
 Prompt Summary: Asked how to set up a basic admin dashboard that would only work with required permissions.
 -->
+<!--
+Source / AI Citation
+Description: Report System for Content
+AI Use: CHATGPT Code on 11/13/2025
+Prompt Summary: Requested implementation of a reporting system to work for listings and messages
+-->
 {% extends "allauth/layouts/base.html" %}
 {% block head_title %}Admin{% endblock %}
 {% block content %}
@@ -31,9 +37,9 @@ Prompt Summary: Asked how to set up a basic admin dashboard that would only work
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-body">
-                        <div class="fw-semibold mb-1">Reports</div>
-                        <div class="text-muted">Placeholder: KPIs & reporting.</div>
-                    </div>
+                        <a href="{% url 'admin_reports' %}">
+                        <div class="fw-semibold mb-1;">User Reports</div>
+                    </div>  
                 </div>
             </div>
         </div>

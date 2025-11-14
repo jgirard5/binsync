@@ -4,6 +4,12 @@ Description: Direct Message Contents
 AI Use: Claude on 10/31/2025
 Prompt Summary: Asked how to create a simple template that shows all messages between two users and provides an input box
 -->
+<!--
+Source / AI Citation
+Description: Report System for Content
+AI Use: CHATGPT Code on 11/13/2025
+Prompt Summary: Requested implementation of a reporting system to work for listings and messages
+-->
 {% extends "allauth/layouts/base.html" %}
 
 {% block content %}
@@ -19,12 +25,23 @@ Prompt Summary: Asked how to create a simple template that shows all messages be
     
     <div id="chat-messages" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto;">
         {% for message in messages %}
-            <div class="mb-2">
-                <strong>{{ message.sender.username }}:</strong>
-                <span>{{ message.content }}</span>
-                <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>
-            </div>
-        {% endfor %}
+    <div class="mb-2 d-flex justify-content-between">
+
+        <div>
+            <strong>{{ message.sender.username }}:</strong>
+            <span>{{ message.content }}</span>
+            <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>
+        </div>
+
+        <!-- ⭐ REPORT BUTTON -->
+        <button class="report-btn"
+                onclick="openReportModal({{ message.id }}, 'message')"
+                title="Report">
+            🚩
+        </button>
+
+    </div>
+{% endfor %}
     </div>
     
     <div class="input-group">
@@ -72,4 +89,59 @@ Prompt Summary: Asked how to create a simple template that shows all messages be
         messageInputDom.value = '';
     };
 </script>
+<div id="reportModal"
+     style="display:none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;">
+    
+    <div class="bg-white p-4 rounded" style="width: 400px; margin:auto;">
+        <h4>Report Message</h4>
+
+        <form method="POST" action="{% url 'submit_report' %}">
+            {% csrf_token %}
+            
+            <input type="hidden" id="reportObjectId" name="object_id">
+            <input type="hidden" id="reportObjectType" name="object_type">
+
+            <textarea name="details" class="form-control mb-3"
+                      placeholder="Describe why you are reporting this."
+                      required></textarea>
+
+            <div class="d-flex justify-content-end">
+                <button type="button" class="btn btn-secondary me-2"
+                        onclick="closeReportModal()">Cancel</button>
+                <button type="submit" class="btn btn-danger">Submit Report</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openReportModal(id, type) {
+    document.getElementById("reportObjectId").value = id;
+    document.getElementById("reportObjectType").value = type;
+    document.getElementById("reportModal").style.display = "flex";
+}
+
+function closeReportModal() {
+    document.getElementById("reportModal").style.display = "none";
+}
+</script>
+
+<style>
+.report-btn {
+    background: none;
+    border: none;
+    color: #888;
+    cursor: pointer;
+    font-size: 16px;
+}
+.report-btn:hover {
+    color: #d9534f;
+}
+</style>
 {% endblock %}
