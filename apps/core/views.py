@@ -180,6 +180,7 @@ def get_user_from_object(obj):
 
 
 @login_required
+@permission_required("core.view_admin_dashboard", raise_exception=True)
 def admin_reports(request):
     reports = Report.objects.select_related(
         "reporter", "content_type"
@@ -193,6 +194,7 @@ def admin_reports(request):
 
 
 @login_required
+@permission_required("core.view_admin_dashboard", raise_exception=True)
 def resolve_report(request, pk):
     report = get_object_or_404(Report, pk=pk)
     report.resolved = True
@@ -218,6 +220,7 @@ def delete_reported_content(request, pk):
 
 
 @login_required
+@permission_required("core.view_admin_dashboard", raise_exception=True)
 def suspend_user_from_report(request, pk):
     report = get_object_or_404(Report, pk=pk)
     obj = report.content_object
@@ -243,6 +246,7 @@ def suspend_user_from_report(request, pk):
 
 
 @login_required
+@permission_required("core.view_admin_dashboard", raise_exception=True)
 def reinstate_user_from_report(request, pk):
     report = get_object_or_404(Report, pk=pk)
     obj = report.content_object
