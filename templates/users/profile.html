@@ -74,9 +74,45 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
                                    value="{{ user_obj.last_name }}">
                         </div>
                         <div class="col-12">
-                            <button type="submit" class="btn btn-primary">Save</button>
+                            <button type="submit" class="btn btn-primary">Save Name</button>
                         </div>
                     </form>
+
+                    <hr class="my-4">
+
+                    <!-- Profile Information Form -->
+                    <h5 class="card-title mb-3">About You</h5>
+                    <form method="post" action="{% url 'users_update_profile' %}" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-12">
+                            <label class="form-label" for="bio">Short Bio</label>
+                            <textarea class="form-control"
+                                      name="bio"
+                                      id="bio"
+                                      rows="3"
+                                      maxlength="500"
+                                      placeholder="Tell your teammates about yourself...">{{ user_obj.profile.bio }}</textarea>
+                            <div class="form-text">
+                                <span id="bioCount">{{ user_obj.profile.bio|length }}</span>/500 characters
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="sustainability_interests">Sustainability Interests</label>
+                            <textarea class="form-control"
+                                      name="sustainability_interests"
+                                      id="sustainability_interests"
+                                      rows="2"
+                                      maxlength="300"
+                                      placeholder="e.g., renewable energy, waste reduction, sustainable agriculture...">{{ user_obj.profile.sustainability_interests }}</textarea>
+                            <div class="form-text">
+                                <span id="interestsCount">{{ user_obj.profile.sustainability_interests|length }}</span>/300 characters
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Save Profile</button>
+                        </div>
+                    </form>
+
                     <hr class="my-4">
                     <div class="row">
                         <div class="col-6">
@@ -100,12 +136,6 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
             </div>
         </div>
 
-        <!--
-        Source / AI Citation
-        Description: Delete functionality
-        AI Use: Claude Sonnet on 10/21/2025
-        Prompt Summary: Asked for assistance in creating delete functionality
-        -->
         <div class="col-12 col-lg-6">
             <div class="card border-0 shadow-sm border-danger h-100">
                 <div class="card-body">
@@ -131,6 +161,15 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
             if (this.files && this.files[0]) {
                 document.getElementById('imageUploadForm').submit();
             }
+        });
+
+        // Character counters
+        document.getElementById('bio').addEventListener('input', function() {
+            document.getElementById('bioCount').textContent = this.value.length;
+        });
+
+        document.getElementById('sustainability_interests').addEventListener('input', function() {
+            document.getElementById('interestsCount').textContent = this.value.length;
         });
     </script>
 {% endblock %}

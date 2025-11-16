@@ -11,6 +11,7 @@ from .views import (
     ProfileView,
     UpdateNameView,
     UpdateProfileImageView,
+    UpdateProfileView,
     delete_account,
     welcome_seen_api,
 )
@@ -32,5 +33,10 @@ urlpatterns = [
         "delete-account/",
         delete_account,
         name="users_delete_account",
+    ),
+    path(
+        "profile/update/",
+        login_required(UpdateProfileView.as_view()),
+        name="users_update_profile",
     ),
 ]
