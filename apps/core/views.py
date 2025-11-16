@@ -156,7 +156,11 @@ def submit_report(request):
 
         model = model_map.get(obj_type)
         content_obj = get_object_or_404(model, id=obj_id)
-        _ = content_obj
+
+        content_owner = get_user_from_object(content_obj)
+        if content_owner == request.user:
+            return redirect(request.META.get("HTTP_REFERER", "messages"))
+
         Report.objects.create(
             content_type=ContentType.objects.get_for_model(model),
             object_id=obj_id,
@@ -188,7 +192,10 @@ def admin_reports(request):
 
     # Attach reported user to each report
     for report in reports:
-        report.reported_user = get_user_from_object(report.content_object)
+        if report.content_object:
+            report.reported_user = get_user_from_object(report.content_object)
+        else:
+            report.reported_user = None
 
     return render(request, "core/admin_reports.html", {"reports": reports})
 
