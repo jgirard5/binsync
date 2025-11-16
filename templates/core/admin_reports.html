@@ -76,7 +76,8 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
                             <!-- Delete Content -->
                             {% if report.content_object %}
                                 <a href="{% url 'delete_reported_content' report.id %}"
-                                   class="btn btn-danger btn-sm">
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Are you sure you want to delete this content? This action cannot be undone.')">
                                     Delete Content
                                 </a>
                             {% endif %}
@@ -85,7 +86,8 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
                             {% if report.reported_user %}
                                 {% if report.reported_user.is_active %}
                                     <a href="{% url 'suspend_user_from_report' report.id %}"
-                                       class="btn btn-warning btn-sm">
+                                       class="btn btn-warning btn-sm"
+                                       onclick="return confirm('Are you sure you want to suspend {{ report.reported_user.username }}? They will not be able to log in.')">
                                         Suspend User
                                     </a>
                                 {% else %}
