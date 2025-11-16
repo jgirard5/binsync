@@ -159,3 +159,34 @@ def delete_account(request):
         return redirect("home")
 
     return redirect("users_profile")
+
+
+class UpdateProfileView(LoginRequiredMixin, View):
+    """Handle profile bio and sustainability interests updates"""
+
+    def post(self, request):
+        bio = request.POST.get("bio", "").strip()
+        sustainability_interests = request.POST.get(
+            "sustainability_interests", ""
+        ).strip()
+
+        # Validate length
+        if len(bio) > 500:
+            messages.error(request, "Bio must be 500 characters or less.")
+            return redirect("profile")
+
+        if len(sustainability_interests) > 300:
+            messages.error(
+                request,
+                "Sustainability interests must be 300 characters or less.",
+            )
+            return redirect("profile")
+
+        # Get or create profile
+        profile, created = Profile.objects.get_or_create(user=request.user)
+        profile.bio = bio
+        profile.sustainability_interests = sustainability_interests
+        profile.save(update_fields=["bio", "sustainability_interests"])
+
+        messages.success(request, "Profile updated successfully.")
+        return redirect("profile")
