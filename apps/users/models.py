@@ -43,6 +43,16 @@ class Profile(models.Model):
     image = models.ImageField(
         upload_to=unique_avatar_path, blank=True, null=True
     )
+    bio = models.TextField(
+        max_length=500,
+        blank=True,
+        help_text="Tell others about yourself (max 500 characters)",
+    )
+    sustainability_interests = models.TextField(
+        max_length=300,
+        blank=True,
+        help_text="Sustainability of Interest? (max 300 characters)",
+    )
     welcome_seen = models.BooleanField(default=False)
     welcome_seen_at = models.DateTimeField(null=True, blank=True)
 
