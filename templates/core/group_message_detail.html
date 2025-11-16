@@ -2,7 +2,7 @@
 Source / AI Citation
 Description: Group Message Contents
 AI Use: Claude on 10/31/2025
-Prompt Summary: I asked for a basic template to show all chats within a group message from all users involved, as well as an 
+Prompt Summary: I asked for a basic template to show all chats within a group message from all users involved, as well as an
 input box for the currently logged-in user to contribute to the conversation
 -->
 <!--
@@ -17,7 +17,7 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
 <div class="container mt-4">
     <h1>{{ group.name }}</h1>
     <p class="text-muted">{{ group.participants.count }} members</p>
-    
+
     <div id="chat-messages" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto;">
         {% for message in messages %}
             <div class="mb-2">
@@ -27,7 +27,7 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
             </div>
         {% endfor %}
     </div>
-    
+
     <div class="input-group">
         <input type="text" id="chat-message-input" class="form-control" placeholder="Type a message...">
         <button id="chat-message-submit" class="btn btn-primary">Send</button>

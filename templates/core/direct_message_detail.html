@@ -15,14 +15,14 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
 {% block content %}
 <div class="container mt-4">
     <h1>
-        Direct Message with 
+        Direct Message with
         {% if dm.user1 == request.user %}
             {{ dm.user2.username }}
         {% else %}
             {{ dm.user1.username }}
         {% endif %}
     </h1>
-    
+
     <div id="chat-messages" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto;">
         {% for message in messages %}
             <div class="mb-2">
@@ -32,7 +32,7 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
             </div>
         {% endfor %}
     </div>
-    
+
     <div class="input-group">
         <input type="text" id="chat-message-input" class="form-control" placeholder="Type a message...">
         <button id="chat-message-submit" class="btn btn-primary">Send</button>
@@ -90,7 +90,7 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
                     notification.close();
                 };
             }
-            
+
         }
     }
 

@@ -1,0 +1,121 @@
+/*
+Custom Styles
+Bootstrap customization is in static/scss/custom.scss
+*/
+
+/* Sticky footer layout */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.site-wrap {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.content-wrap {
+    flex: 1 0 auto;
+}
+
+/* Navbar */
+.navbar {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    padding: 0.5rem 0;
+    max-height: 70px;
+}
+
+.navbar-logo {
+    height: 28px;
+}
+
+.nav-link-custom {
+    color: #6c757d;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    display: block;
+}
+
+.nav-link-custom:hover {
+    color: #135E4B;
+    background-color: rgba(19, 94, 75, 0.1);
+}
+
+/* Profile dropdown */
+.profile-pic-nav {
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+}
+
+.profile-pic-nav:hover {
+    border-color: #135E4B;
+    transform: scale(1.05);
+}
+
+.profile-dropdown-toggle {
+    border: none;
+    background: none;
+    padding: 0;
+}
+
+.profile-dropdown-toggle::after {
+    display: none;
+}
+
+/* Footer */
+.footer-logo {
+    height: 24px;
+}
+
+footer {
+    flex-shrink: 0;
+    background: linear-gradient(to top, #f8f9fa, #ffffff);
+}
+
+/* Dashboard cards */
+.dashboard-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-2px);
+}
+
+/* Icon utilities */
+.icon-box {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+}
+
+.icon-size-large {
+    font-size: 32px;
+}
+
+.icon-size-medium {
+    font-size: 24px;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+    .nav-link-custom {
+        margin: 0.25rem 0;
+    }
+
+    .navbar-nav .btn {
+        width: 100%;
+        margin: 0.25rem 0;
+    }
+}

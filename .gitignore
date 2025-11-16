@@ -169,4 +169,17 @@ cython_debug/
 .DS_Store
 Thumbs.db
 Desktop.ini
+.claude
+nul
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Compiled CSS (generated from Sass)
+# static/css/bootstrap-custom.css
+# static/css/bootstrap-custom.css.map
 

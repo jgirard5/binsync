@@ -9,6 +9,7 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")),
     path("", include("apps.core.urls")),
     path("users/", include("apps.users.urls")),
+    path("listings/", include("apps.listings.urls")),
 ]
 
 if settings.DEBUG:

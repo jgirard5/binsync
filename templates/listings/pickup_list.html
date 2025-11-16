@@ -1,0 +1,141 @@
+<!--
+Source / AI Citation
+Description: Pickup listings browse page
+AI Use: Claude Code on 11/03/2025
+Prompt Summary: Requested implementation of a comprehensive pickup listings
+feature to replace the unused PickupRequest model from core app
+-->
+{% extends "allauth/layouts/base.html" %}
+{% load static %}
+{% block content %}
+    <div class="container py-4">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h1>Pickup Listings</h1>
+                <p class="text-muted">Browse available trash and recycling pickups</p>
+            </div>
+            <div class="col-md-6 text-end">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'pickup_create' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Post a Pickup
+                    </a>
+                    <a href="{% url 'my_pickups' %}" class="btn btn-outline-primary">
+                        My Pickups
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" action="{% url 'pickup_list' %}">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text" name="search" class="form-control"
+                                   placeholder="Search title, description, or address..." value="{{ search_query }}">
+                        </div>
+                        <div class="col-md-2">
+                            {{ filter_form.status }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ filter_form.min_price }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ filter_form.max_price }}
+                        </div>
+                        <div class="col-md-2">
+                            {{ filter_form.sort_by }}
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+                        <a href="{% url 'pickup_list' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% if pickups %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                {% for pickup in pickups %}
+                    <div class="col">
+                        <div class="card h-100">
+                            {% if pickup.images.first %}
+                                <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
+                                     alt="{{ pickup.title }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+                                     style="height: 200px;">
+                                    <i class="bi bi-trash" style="font-size: 3rem; color: white;"></i>
+                                </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h5 class="card-title">{{ pickup.title }}</h5>
+                                <p class="card-text text-muted small">{{ pickup.description|truncatewords:15 }}</p>
+                                <div class="mb-2">
+                                <span class="badge
+                                    {% if pickup.status == 'available' %}bg-success
+                                    {% elif pickup.status == 'assigned' %}bg-warning
+                                    {% elif pickup.status == 'completed' %}bg-secondary
+                                    {% else %}bg-danger{% endif %}">
+                                    {{ pickup.get_status_display }}
+                                </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>${{ pickup.price }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ pickup.size }}
+                                            bag{{ pickup.size|pluralize }}</small>
+                                    </div>
+                                    <a href="{% url 'pickup_detail' pickup.pk %}"
+                                       class="btn btn-sm btn-outline-primary">View Details</a>
+                                </div>
+                            </div>
+                            <div class="card-footer text-muted small">
+                                <i class="bi bi-geo-alt"></i> {{ pickup.address|truncatewords:3 }}
+                                <br>
+                                <i class="bi bi-calendar"></i> {{ pickup.requested_date }}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+
+                        <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                        </li>
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                <h4>No pickups found</h4>
+                <p>There are currently no pickup listings matching your criteria.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'pickup_create' %}" class="btn btn-primary">Post the first pickup!</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

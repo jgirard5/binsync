@@ -5,8 +5,6 @@
 
 name: gates
 on:
-    push:
-        branches: [ "**" ]
     pull_request:
         branches: [ "main", "develop" ]
 
@@ -20,7 +18,7 @@ jobs:
                     BASE="${{ github.event.pull_request.base.ref }}"
                     HEAD="${{ github.head_ref }}"
                     case "$BASE" in
-                      main)    [[ "$HEAD" == "develop" ]] || { echo "::error ::Only develop -> main"; exit 1; } ;;
+                      main)    [[ "$HEAD" == "develop" || "$HEAD" =~ ^hotfix/ ]] || { echo "::error ::Only develop -> main"; exit 1; } ;;
                       develop) [[ "$HEAD" =~ ^(feature|bugfix)/ ]] || { echo "::error ::Only feature/* or bugfix/* -> develop"; exit 1; } ;;
                       *) echo "::error ::Unexpected base: $BASE"; exit 1 ;;
                     esac

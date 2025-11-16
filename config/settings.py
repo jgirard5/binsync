@@ -33,6 +33,7 @@ CSRF_TRUSTED_ORIGINS = [
 INSTALLED_APPS = [
     "apps.core",
     "apps.users",
+    "apps.listings",
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
@@ -46,6 +47,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.sites",
     "django_cleanup.apps.CleanupConfig",
+    "django_icons",
     "widget_tweaks",
     "debug_toolbar",
     "storages",
@@ -189,6 +191,8 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
+SOCIALACCOUNT_AUTO_SIGNUP = False
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -200,5 +204,14 @@ LOGGING = {
     "root": {
         "handlers": ["console"],
         "level": "INFO",
+    },
+}
+
+DJANGO_ICONS = {
+    "ICONS": {
+        "info": {"name": "hgi-stroke hgi-information-circle"},
+        "trash": {"name": "hgi-stroke hgi-delete-02"},
+        "chat": {"name": "hgi-stroke hgi-message-01"},
+        "people": {"name": "hgi-stroke hgi-user-group"},
     },
 }
