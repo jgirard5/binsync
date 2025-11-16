@@ -73,3 +73,27 @@ class ChatConsumer(AsyncWebsocketConsumer):
             Message.objects.create(
                 group_message=group, sender=user, content=content
             )
+
+
+class NotificationConsumer(AsyncWebsocketConsumer):
+    # Connection and disconnection functions for notifications
+    async def connect(self):
+        user = self.scope["User"]
+        if not user.is_authenticated:
+            await self.close()
+            return
+
+        self.user_group_name = f"user_{user.id}_notifications"
+
+        await self.channel_layer.group_add(
+            self.user_group_name, self.channel_name
+        )
+        await self.accept()
+
+    async def disconnect(self, close_code):
+        if hasattr(self, "user_group_name"):
+            await self.channel_layer.group_discard(
+                self.user_group_name, self.channel_name
+            )
+
+    # Message for notification from room group
