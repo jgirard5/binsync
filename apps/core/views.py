@@ -4,6 +4,12 @@
 # Prompt Summary: Requested implementation of
 # a reporting system to work for listings and messages
 
+# Source / AI Citation
+# Description: Message list sorting and preview
+# AI Use: Claude Code on 11/17/2025
+# Prompt Summary: Asked how to sort conversations by most recent
+# message with preview and timestamp
+
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
@@ -32,14 +38,33 @@ def home(request):
 
 @login_required
 def direct_message_list(request):
-    direct_messages = DirectMessage.objects.filter(
-        models.Q(user1=request.user) | models.Q(user2=request.user)
-    ).order_by("-created_at")
+    direct_messages = (
+        DirectMessage.objects.filter(
+            models.Q(user1=request.user) | models.Q(user2=request.user)
+        )
+        .annotate(last_message_time=models.Max("messages__timestamp"))
+        .order_by(models.F("last_message_time").desc(nulls_last=True))
+    )
+
+    dm_list = []
+    for dm in direct_messages:
+        last_msg = dm.messages.order_by("-timestamp").first()
+        dm_list.append(
+            {
+                "dm": dm,
+                "last_message": last_msg.content if last_msg else None,
+                "last_message_time": (
+                    last_msg.timestamp if last_msg else dm.created_at
+                ),
+                "last_message_sender": last_msg.sender if last_msg else None,
+            }
+        )
+
     all_users = User.objects.exclude(id=request.user.id)
     return render(
         request,
         "core/direct_message_list.html",
-        {"direct_messages": direct_messages, "all_users": all_users},
+        {"direct_messages": dm_list, "all_users": all_users},
     )
 
 
@@ -65,11 +90,28 @@ def direct_message_detail(request, dm_id):
 
 @login_required
 def group_message_list(request):
-    group_messages = request.user.group_messages.all().order_by("-created_at")
+    group_messages = request.user.group_messages.annotate(
+        last_message_time=models.Max("messages__timestamp")
+    ).order_by(models.F("last_message_time").desc(nulls_last=True))
+
+    group_list = []
+    for group in group_messages:
+        last_msg = group.messages.order_by("-timestamp").first()
+        group_list.append(
+            {
+                "group": group,
+                "last_message": last_msg.content if last_msg else None,
+                "last_message_time": (
+                    last_msg.timestamp if last_msg else group.created_at
+                ),
+                "last_message_sender": last_msg.sender if last_msg else None,
+            }
+        )
+
     return render(
         request,
         "core/group_message_list.html",
-        {"group_messages": group_messages},
+        {"group_messages": group_list},
     )
 
 
