@@ -5,6 +5,7 @@ AI Use: CHATGPT Code on 11/13/2025
 Prompt Summary: Requested implementation of a reporting system to work for listings and messages
 -->
 {% extends "allauth/layouts/base.html" %}
+{% load static icons %}
 {% block content %}
 
     <h1>Reports Dashboard</h1>
@@ -56,9 +57,9 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
                     <!-- STATUS -->
                     <td>
                         {% if report.resolved %}
-                            ✔ Resolved
+                            <span class="text-success">{% icon 'check-circle' %} Resolved</span>
                         {% else %}
-                            ❗ Pending
+                            <span class="text-warning">{% icon 'alert-circle' %} Pending</span>
                         {% endif %}
                     </td>
 
