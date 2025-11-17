@@ -3,8 +3,17 @@
 # AI Use: ChatGPT on 10/18/2025
 # Prompt Summary: Requested guidance in setting up initial functionality
 # for the app.
+#
+# Source / AI Citation
+# Description: Report System for Content
+# AI Use: CHATGPT Code on 11/13/2025
+# Prompt Summary: Requested implementation of
+# a reporting system to work for listings and messages
 
+from django.conf import settings
 from django.contrib.auth.models import User
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
 
 
@@ -34,8 +43,8 @@ class DirectMessage(models.Model):
 
     def __str__(self):
         return (
-            f"Direct Message between {self.user1.username} "
-            f"and {self.user2.username}"
+            f"Direct Message between "
+            f"{self.user1.username} and {self.user2.username}"
         )
 
 
@@ -72,3 +81,26 @@ class CorePermissions(models.Model):
             ("view_admin_dashboard", "Can view admin dashboard"),
             ("manage_users", "Can manage users"),
         ]
+
+
+class Report(models.Model):
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    content_object = GenericForeignKey("content_type", "object_id")
+
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="reports_made",
+    )
+
+    details = models.TextField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    resolved = models.BooleanField(default=False)
+    action_taken = models.CharField(max_length=255, blank=True)
+
+    def __str__(self):
+        return f"Report on {self.content_type} #{self.object_id}"

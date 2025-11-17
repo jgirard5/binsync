@@ -4,29 +4,55 @@ Description: Direct Message Contents
 AI Use: Claude on 10/31/2025
 Prompt Summary: Asked how to create a simple template that shows all messages between two users and provides an input box
 -->
+<!--
+Source / AI Citation
+Description: Report System for Content
+AI Use: CHATGPT Code on 11/13/2025
+Prompt Summary: Requested implementation of a reporting system to work for listings and messages
+-->
+<!--
+Source / AI Citation
+Description: Direct Message Notification Permission Request
+AI Use: Claude on 11/14/2025
+Prompt Summary: Asked for a simple JS script to ask for notification permission and create pop-ups when messages appear for DMs
+-->
 {% extends "allauth/layouts/base.html" %}
+{% load static icons %}
 
 {% block content %}
 <div class="container mt-4">
     <h1>
-        Direct Message with 
+        Direct Message with
         {% if dm.user1 == request.user %}
             {{ dm.user2.username }}
         {% else %}
             {{ dm.user1.username }}
         {% endif %}
     </h1>
-    
+
     <div id="chat-messages" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto;">
         {% for message in messages %}
-            <div class="mb-2">
-                <strong>{{ message.sender.username }}:</strong>
-                <span>{{ message.content }}</span>
-                <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>
-            </div>
-        {% endfor %}
+    <div class="mb-2 d-flex justify-content-between">
+
+        <div>
+            <strong>{{ message.sender.username }}:</strong>
+            <span>{{ message.content }}</span>
+            <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>
+        </div>
+
+        <!-- REPORT BUTTON -->
+        {% if message.sender != user %}
+            <button class="report-btn"
+                    onclick="openReportModal({{ message.id }}, 'message')"
+                    title="Report">
+                {% icon 'flag' %}
+            </button>
+        {% endif %}
+
     </div>
-    
+{% endfor %}
+    </div>
+
     <div class="input-group">
         <input type="text" id="chat-message-input" class="form-control" placeholder="Type a message...">
         <button id="chat-message-submit" class="btn btn-primary">Send</button>
@@ -34,7 +60,11 @@ Prompt Summary: Asked how to create a simple template that shows all messages be
 </div>
 
 <script>
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
     const roomName = "{{ room_name }}";
+    const currentUser = "{{ request.user.username }}"
     console.log('Room name:', roomName);
     console.log('WebSocket URL:', 'ws://' + window.location.host + '/ws/chat/' + roomName + '/');
     const chatSocket = new WebSocket(
@@ -49,11 +79,40 @@ Prompt Summary: Asked how to create a simple template that shows all messages be
         messageElement.innerHTML = '<strong>' + data.sender + ':</strong> <span>' + data.message + '</span>';
         messagesDiv.appendChild(messageElement);
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+        if (data.sender !== currentUser) {
+            showNotification(data.sender, data.message);
+        }
     };
 
     chatSocket.onclose = function(e) {
         console.error('Chat socket closed unexpectedly');
+        console.error('Close code:', e.code);
+        console.error('Close reason:', e.reason);
     };
+    chatSocket.onerror = function(e) {
+        console.error('WebSocket error:', e);
+    };
+    function showNotification(sender, message) {
+        if ('Notification' in window && Notification.permission === 'granted') {
+            if (document.hidden) {
+                const notification = new Notification('New message from ' + sender, {
+                    body: message,
+                    tag: 'message-' + Date.now()
+                });
+
+                // Close notification after 5 seconds
+                setTimeout(() => notification.close(), 5000);
+
+                // Focus window when notification is clicked
+                notification.onclick = function() {
+                    window.focus();
+                    notification.close();
+                };
+            }
+
+        }
+    }
 
     document.querySelector('#chat-message-input').focus();
     document.querySelector('#chat-message-input').onkeyup = function(e) {
@@ -72,4 +131,5 @@ Prompt Summary: Asked how to create a simple template that shows all messages be
         messageInputDom.value = '';
     };
 </script>
+{% include "core/includes/report_modal.html" %}
 {% endblock %}

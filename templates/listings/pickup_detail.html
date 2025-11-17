@@ -5,45 +5,52 @@ AI Use: Claude Code on 11/03/2025
 Prompt Summary: Requested implementation of a comprehensive pickup listings
 feature to replace the unused PickupRequest model from core app
 -->
+<!--
+Source / AI Citation
+Description: Report System for Content
+AI Use: CHATGPT Code on 11/13/2025
+Prompt Summary: Requested implementation of a reporting system to work for listings and messages
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static %}
+{% load static icons %}
 {% block content %}
     <div class="container py-4">
-        <div class="row">
-            <div class="col-md-6">
-                {% if pickup.images.all %}
-                    <div id="pickupCarousel" class="carousel slide" data-bs-ride="carousel">
-                        <div class="carousel-inner">
-                            {% for image in pickup.images.all %}
-                                <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                                    <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ pickup.title }}"
-                                         style="max-height: 500px; object-fit: contain;">
-                                </div>
-                            {% endfor %}
-                        </div>
-                        {% if pickup.images.count > 1 %}
-                            <button class="carousel-control-prev" type="button" data-bs-target="#pickupCarousel"
-                                    data-bs-slide="prev">
-                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Previous</span>
-                            </button>
-                            <button class="carousel-control-next" type="button" data-bs-target="#pickupCarousel"
-                                    data-bs-slide="next">
-                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Next</span>
-                            </button>
-                        {% endif %}
+    <div class="row">
+        <div class="col-md-6">
+            {% if pickup.images.all %}
+                <div id="pickupCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% for image in pickup.images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ pickup.title }}"
+                                     style="max-height: 500px; object-fit: contain;">
+                            </div>
+                        {% endfor %}
                     </div>
-                {% else %}
-                    <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 400px;">
-                        <i class="bi bi-trash" style="font-size: 5rem; color: white;"></i>
-                    </div>
-                {% endif %}
-            </div>
-            <div class="col-md-6">
-                <h1>{{ pickup.title }}</h1>
+                    {% if pickup.images.count > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#pickupCarousel"
+                                data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#pickupCarousel"
+                                data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 400px;">
+                    <span style="font-size: 5rem; color: white;">{% icon 'trash' %}</span>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <h1>{{ pickup.title }}</h1>
 
-                <div class="mb-3">
+            <div class="mb-3">
                 <span class="badge
                     {% if pickup.status == 'available' %}bg-success
                     {% elif pickup.status == 'assigned' %}bg-warning text-dark
@@ -51,81 +58,118 @@ feature to replace the unused PickupRequest model from core app
                     {% else %}bg-danger{% endif %} fs-6">
                     {{ pickup.get_status_display }}
                 </span>
-                </div>
-                <div class="card mb-3">
-                    <div class="card-body">
-                        <h3 class="text-primary">${{ pickup.price }}</h3>
-                        <p class="text-muted mb-0">{{ pickup.size }} trash bag{{ pickup.size|pluralize }}/recycling
-                            bin{{ pickup.size|pluralize }}</p>
-                    </div>
-                </div>
-                <h5>Description</h5>
-                <p>{{ pickup.description }}</p>
-                <h5>Location</h5>
-                <p><i class="bi bi-geo-alt"></i> {{ pickup.address }}</p>
-                <h5>Pickup Date</h5>
-                <p><i class="bi bi-calendar"></i> {{ pickup.requested_date }}</p>
-                <h5>Posted By</h5>
-                <p><i class="bi bi-person"></i> {{ pickup.posted_by.username }}</p>
-                {% if pickup.assigned_to %}
-                    <h5>Assigned To</h5>
-                    <p><i class="bi bi-person-check"></i> {{ pickup.assigned_to.username }}</p>
-                {% endif %}
-                <hr>
-                <div class="d-grid gap-2">
-                    {% if user.is_authenticated %}
-                        {% if pickup.posted_by == user %}
-                            <a href="{% url 'pickup_update' pickup.pk %}" class="btn btn-warning">
-                                <i class="bi bi-pencil"></i> Edit Listing
-                            </a>
-                            <a href="{% url 'pickup_delete' pickup.pk %}" class="btn btn-danger">
-                                <i class="bi bi-trash"></i> Delete Listing
-                            </a>
-                        {% elif pickup.assigned_to == user %}
-                            <form method="post" action="{% url 'pickup_complete' pickup.pk %}">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-success w-100">
-                                    <i class="bi bi-check-circle"></i> Mark as Completed
-                                </button>
-                            </form>
-                        {% elif pickup.status == 'available' %}
-                            <form method="post" action="{% url 'pickup_assign' pickup.pk %}">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-primary w-100">
-                                    <i class="bi bi-hand-thumbs-up"></i> Assign to Me
-                                </button>
-                            </form>
-                        {% endif %}
-                    {% else %}
-                        <a href="{% url 'account_login' %}" class="btn btn-primary">
-                            Sign in to take this pickup
-                        </a>
-                    {% endif %}
-                </div>
-
-                <div class="mt-3">
-                    <a href="{% url 'pickup_list' %}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left"></i> Back to Listings
-                    </a>
+            </div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h3 class="text-primary">${{ pickup.price }}</h3>
+                    <p class="text-muted mb-0">{{ pickup.size }} trash bag{{ pickup.size|pluralize }}/recycling
+                        bin{{ pickup.size|pluralize }}</p>
                 </div>
             </div>
+            <h5>Description</h5>
+            <p>{{ pickup.description }}</p>
+            <h5>Location</h5>
+            <p>{% icon 'geo-alt' %} {{ pickup.address }}</p>
+            <h5>Pickup Date</h5>
+            <p>{% icon 'calendar' %} {{ pickup.requested_date }}</p>
+            <h5>Posted By</h5>
+            <p>{% icon 'person' %} {{ pickup.posted_by.username }}</p>
+            {% if pickup.assigned_to %}
+                <h5>Assigned To</h5>
+                <p>{% icon 'person-check' %} {{ pickup.assigned_to.username }}</p>
+            {% endif %}
+            <hr>
+            <div class="d-grid gap-2">
+                {% if user.is_authenticated %}
+                    {% if user.is_authenticated and pickup.posted_by != user %}
+                        <button class="btn btn-outline-danger w-100 mt-3"
+                                data-bs-toggle="modal"
+                                data-bs-target="#reportPickupModal">
+                            {% icon 'flag' %} Report Listing
+                        </button>
+                    {% endif %}
+                    {% if pickup.posted_by == user %}
+                        <a href="{% url 'pickup_update' pickup.pk %}" class="btn btn-warning">
+                            {% icon 'pencil' %} Edit Listing
+                        </a>
+                        <a href="{% url 'pickup_delete' pickup.pk %}" class="btn btn-danger">
+                            {% icon 'trash' %} Delete Listing
+                        </a>
+                    {% elif pickup.assigned_to == user %}
+                        <form method="post" action="{% url 'pickup_complete' pickup.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success w-100">
+                                {% icon 'check-circle' %} Mark as Completed
+                            </button>
+                        </form>
+                    {% elif pickup.status == 'available' %}
+                        <form method="post" action="{% url 'pickup_assign' pickup.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary w-100">
+                                {% icon 'hand-thumbs-up' %} Assign to Me
+                            </button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'account_login' %}" class="btn btn-primary">
+                        Sign in to take this pickup
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="mt-3">
+                <a href="{% url 'pickup_list' %}" class="btn btn-outline-secondary">
+                    {% icon 'arrow-left' %} Back to Listings
+                </a>
+            </div>
         </div>
-        <div class="row mt-4">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-body">
-                        <h5 class="card-title">Listing Information</h5>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <p><strong>Created:</strong> {{ pickup.created_at|date:"M d, Y g:i A" }}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <p><strong>Last Updated:</strong> {{ pickup.updated_at|date:"M d, Y g:i A" }}</p>
-                            </div>
-                        </div>
-                    </div>
+    </div>
+    <div class="row mt-4">
+    <div class="col-12">
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Listing Information</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Created:</strong> {{ pickup.created_at|date:"M d, Y g:i A" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Last Updated:</strong> {{ pickup.updated_at|date:"M d, Y g:i A" }}</p>
                 </div>
             </div>
         </div>
     </div>
+    <!-- Report Listing Modal -->
+    <div class="modal fade" id="reportPickupModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" action="{% url 'submit_report' %}">
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h5 class="modal-title">Report Listing</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <input type="hidden" name="object_type" value="pickup">
+                        <input type="hidden" name="object_id" value="{{ pickup.id }}">
+                        <label class="form-label" for="details">Details</label>
+                        <textarea
+                            name="details"
+                            class="form-control"
+                            id="details"
+                            rows="4"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Submit Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 {% endblock %}

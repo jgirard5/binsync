@@ -2,6 +2,12 @@ from django.urls import path
 
 from . import views
 
+# Source / AI Citation
+# Description: Report System for Content
+# AI Use: CHATGPT Code on 11/13/2025
+# Prompt Summary: Requested implementation of
+# a reporting system to work for listings and messages
+
 urlpatterns = [
     path("", views.home, name="home"),
     path(
@@ -37,5 +43,29 @@ urlpatterns = [
         "messages/group/create/",
         views.create_group_message,
         name="create_group_message",
+    ),
+    path("submit-report/", views.submit_report, name="submit_report"),
+    path(
+        "admin-dashboard/reports/", views.admin_reports, name="admin_reports"
+    ),
+    path(
+        "admin-dashboard/report/<int:pk>/resolve/",
+        views.resolve_report,
+        name="resolve_report",
+    ),
+    path(
+        "admin-dashboard/report/<int:pk>/delete-content/",
+        views.delete_reported_content,
+        name="delete_reported_content",
+    ),
+    path(
+        "admin-dashboard/report/<int:pk>/suspend-user/",
+        views.suspend_user_from_report,
+        name="suspend_user_from_report",
+    ),
+    path(
+        "admin-dashboard/report/<int:pk>/reinstate-user/",
+        views.reinstate_user_from_report,
+        name="reinstate_user_from_report",
     ),
 ]
