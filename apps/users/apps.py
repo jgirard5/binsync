@@ -12,4 +12,23 @@ class UsersConfig(AppConfig):
     name = "apps.users"
 
     def ready(self):
+        from django.contrib.auth import get_user_model
+
         from . import signals  # noqa: F401
+
+        User = get_user_model()
+
+        def get_display_name(self):
+            if not hasattr(self, "profile"):
+                return self.username
+
+            if self.profile.nickname and self.profile.nickname.strip():
+                return self.profile.nickname.strip()
+
+            full_name = f"{self.first_name} {self.last_name}".strip()
+            if full_name:
+                return full_name
+
+            return self.username
+
+        User.get_display_name = get_display_name

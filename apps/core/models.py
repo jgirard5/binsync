@@ -44,7 +44,8 @@ class DirectMessage(models.Model):
     def __str__(self):
         return (
             f"Direct Message between "
-            f"{self.user1.username} and {self.user2.username}"
+            f"{self.user1.get_display_name()} and "
+            f"{self.user2.get_display_name()}"
         )
 
 
@@ -68,7 +69,7 @@ class Message(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Message from {self.sender.username}"
+        return f"Message from {self.sender.get_display_name()}"
 
 
 class CorePermissions(models.Model):
