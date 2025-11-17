@@ -3,6 +3,13 @@ Custom Styles
 Bootstrap customization is in static/scss/custom.scss
 */
 
+/*
+Source / AI Citation
+Description: Mobile navbar styling with profile header
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Asked for assistance restyling the navbar hamburger menu on small screens
+*/
+
 /* Sticky footer layout */
 body {
     display: flex;
@@ -71,6 +78,21 @@ body {
     display: none;
 }
 
+.dropdown-menu {
+    overflow: hidden;
+}
+
+.dropdown-profile-header {
+    background: linear-gradient(135deg, #135E4B 0%, #1a7a5e 100%);
+    color: white;
+    margin: calc(-0.5rem - 1px) calc(-0.5rem - 1px) 0 calc(-0.5rem - 1px);
+    border-radius: 0.375rem 0.375rem 0 0;
+}
+
+.dropdown-profile-header .text-muted {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
 /* Footer */
 .footer-logo {
     height: 24px;
@@ -108,14 +130,55 @@ footer {
     font-size: 24px;
 }
 
+/* Mobile profile header */
+.mobile-profile-header {
+    padding: 1rem;
+    margin: -1rem -1rem 0.75rem -1rem;
+    background: linear-gradient(135deg, #135E4B 0%, #1a7a5e 100%);
+    border-radius: 0.375rem 0.375rem 0 0;
+    color: white;
+}
+
+.mobile-profile-header .text-muted {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
 /* Responsive */
 @media (max-width: 991.98px) {
     .nav-link-custom {
         margin: 0.25rem 0;
+        font-size: 1rem;
     }
 
-    .navbar-nav .btn {
+    .navbar-nav .admin-dashboard-link {
         width: 100%;
         margin: 0.25rem 0;
+        text-align: left;
+        background-color: transparent;
+        border: none;
+        color: #135E4B;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+    }
+
+    .navbar-nav .admin-dashboard-link:hover {
+        background-color: rgba(19, 94, 75, 0.1);
+        color: #135E4B;
+    }
+
+    .navbar-collapse {
+        background-color: white !important;
+        padding: 1rem;
+        margin-top: 0.5rem;
+        border-radius: 0.375rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        position: relative;
+        z-index: 1000;
+    }
+
+    .navbar-collapse.show,
+    .navbar-collapse.collapsing {
+        background-color: white !important;
     }
 }
