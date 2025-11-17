@@ -16,6 +16,12 @@ Description: Direct Message Notification Permission Request
 AI Use: Claude on 11/14/2025
 Prompt Summary: Asked for a simple JS script to ask for notification permission and create pop-ups when messages appear for DMs
 -->
+<!--
+Source / AI Citation
+Description: Removed in-page notifications
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Asked how to prevent notifications from showing for conversations the user is already viewing
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static icons %}
 {% load user_tags %}
@@ -48,9 +54,6 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
     </div>
 
     <script>
-        if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission();
-        }
         const roomName = "{{ room_name }}";
         const currentUser = "{{ request.user.username }}";
         const currentUserImage = "{% if request.user.profile.image %}{{ request.user.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}";
@@ -107,7 +110,6 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
                         <small class="text-muted">Just now</small>
                     </div>
                 `;
-                showNotification(data.sender, data.message);
             }
 
             messagesDiv.appendChild(messageElement);
@@ -122,27 +124,6 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
         chatSocket.onerror = function (e) {
             console.error('WebSocket error:', e);
         };
-
-        function showNotification(sender, message) {
-            if ('Notification' in window && Notification.permission === 'granted') {
-                if (document.hidden) {
-                    const notification = new Notification('New message from ' + sender, {
-                        body: message,
-                        tag: 'message-' + Date.now()
-                    });
-
-                    // Close notification after 5 seconds
-                    setTimeout(() => notification.close(), 5000);
-
-                    // Focus window when notification is clicked
-                    notification.onclick = function () {
-                        window.focus();
-                        notification.close();
-                    };
-                }
-
-            }
-        }
 
         document.querySelector('#chat-message-input').focus();
         document.querySelector('#chat-message-input').onkeyup = function (e) {

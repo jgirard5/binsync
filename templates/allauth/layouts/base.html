@@ -13,6 +13,12 @@ Description: Updated navbar and footer design
 AI Use: Claude Code on 11/04/2025
 Prompt Summary: Modernized navbar and footer to match dashboard aesthetic
 -->
+<!--
+Source / AI Citation
+Description: Toast notification system for messages
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Asked how to prevent notifications from showing for conversations the user is already viewing
+-->
 {% load static %}
 <!doctype html>
 <html lang="en">
@@ -106,6 +112,8 @@ Prompt Summary: Modernized navbar and footer to match dashboard aesthetic
 
     </div>
 
+    {% include "core/includes/toast_notification.html" %}
+
     <footer class="border-top py-4 mt-5">
         <div class="container">
             <div class="row">
@@ -136,21 +144,26 @@ Prompt Summary: Modernized navbar and footer to match dashboard aesthetic
         const data = JSON.parse(e.data);
         if (data.type === 'notification') {
             if (data.chat_type === 'direct') {
-                showNotification(data.sender, data.message, 'direct', data.dm_id);
+                showNotification(data.sender, data.message, 'direct', data.dm_id, data.sender_image, null);
             } else if (data.chat_type === 'group') {
-                showNotification(data.sender, data.message, 'group', data.group_id);
+                showNotification(data.sender, data.message, 'group', data.group_id, data.sender_image, data.group_name);
             }
         }
     };
     notificationSocket.onopen = function(e) {
         console.log('Notification WebSocket connected');
     };
-    function showNotification(sender, message, chatType, chatId) {
-        if (chatType === 'direct') {
-            alert(`New direct message from ${sender}: ${message}`);
-        } else if (chatType === 'group') {
-            alert(`New group message from ${sender}: ${message}`);
+    function showNotification(sender, message, chatType, chatId, senderImage, groupName) {
+        const currentPath = window.location.pathname;
+
+        if (chatType === 'direct' && currentPath === `/messages/dm/${chatId}/`) {
+            return;
         }
+        if (chatType === 'group' && currentPath === `/messages/group/${chatId}/`) {
+            return;
+        }
+
+        showToast(sender, message, chatType, chatId, senderImage, groupName);
     }
     notificationSocket.onclose = function(e) {
         console.error('Notification socket closed');
