@@ -13,6 +13,7 @@ DEBUG = os.getenv("DEBUG", "False") == "True"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+REDIS_URL = os.getenv("REDIS_URL")
 
 if not SECRET_KEY and not DEBUG:
     raise ValueError("No DJANGO_SECRET_KEY. Required in production.")
@@ -28,6 +29,17 @@ CSRF_TRUSTED_ORIGINS = [
     "https://b-26-recycling.herokuapp.com",
 ]
 
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {"hosts": [REDIS_URL]},
+        }
+    }
+else:
+    CHANNEL_LAYERS = {
+        "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+    }
 
 # --- Apps ---
 INSTALLED_APPS = [
