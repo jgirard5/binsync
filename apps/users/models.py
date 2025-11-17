@@ -55,6 +55,22 @@ class Profile(models.Model):
     )
     welcome_seen = models.BooleanField(default=False)
     welcome_seen_at = models.DateTimeField(null=True, blank=True)
+    nickname = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        help_text="Your preferred display "
+        "name (takes precedence over real name)",
+    )
+    name_locked = models.BooleanField(
+        default=False,
+        help_text="Whether the user's real name is locked from editing",
+    )
+    name_locked_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When the real name was first set and locked",
+    )
 
     def mark_welcome_seen(self):
         if not self.welcome_seen:

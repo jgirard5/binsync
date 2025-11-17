@@ -20,9 +20,9 @@ Prompt Summary: I asked for a basic template to show a list of all direct messag
                     <div class="d-flex w-100 justify-content-between">
                         <h5 class="mb-1">
                             {% if dm.user1 == request.user %}
-                                {{ dm.user2.username }}
+                                {{ dm.user2.get_display_name }}
                             {% else %}
-                                {{ dm.user1.username }}
+                                {{ dm.user1.get_display_name }}
                             {% endif %}
                         </h5>
                         <small>{{ dm.created_at|date:"M d, Y" }}</small>

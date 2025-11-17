@@ -24,7 +24,7 @@ Prompt Summary: Redesigned dashboard with card layout for better UX/UI
 {% block content %}
     <div class="container py-4">
         <div class="mb-4">
-            <h1 class="h2 mb-1">Welcome back, {{ request.user.first_name|default:request.user.username }}!</h1>
+            <h1 class="h2 mb-1">Welcome back, {{ request.user.get_display_name }}!</h1>
             <p class="text-muted">What would you like to do today?</p>
         </div>
 

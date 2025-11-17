@@ -73,10 +73,10 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
             <h5>Pickup Date</h5>
             <p>{% icon 'calendar' %} {{ pickup.requested_date }}</p>
             <h5>Posted By</h5>
-            <p>{% icon 'person' %} {{ pickup.posted_by.username }}</p>
+            <p>{% icon 'person' %} {{ pickup.posted_by.get_display_name }}</p>
             {% if pickup.assigned_to %}
                 <h5>Assigned To</h5>
-                <p>{% icon 'person-check' %} {{ pickup.assigned_to.username }}</p>
+                <p>{% icon 'person-check' %} {{ pickup.assigned_to.get_display_name }}</p>
             {% endif %}
             <hr>
             <div class="d-grid gap-2">

@@ -30,7 +30,7 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
     <div class="mb-2 d-flex justify-content-between">
 
         <div>
-            <strong>{{ message.sender.username }}:</strong>
+            <strong>{{ message.sender.get_display_name }}:</strong>
             <span>{{ message.content }}</span>
             <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>
         </div>

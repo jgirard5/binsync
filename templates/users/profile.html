@@ -13,7 +13,7 @@ Prompt Summary: Asked for assistance in creating a way to display user profile p
 Also provided guiance for modifiying aws configuration, modles nd views-->
 
 {% extends "allauth/layouts/manage.html" %}
-{% load static %}
+{% load static icons %}
 {% block head_title %}Profile{% endblock %}
 
 {% block content %}
@@ -60,21 +60,86 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
                         </form>
                     </div>
 
-                    <h5 class="card-title mb-3">Basic Information</h5>
+                    <h5 class="card-title mb-3">Display Name</h5>
+                    <form method="post" action="{% url 'users_update_nickname' %}" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-12">
+                            <label class="form-label" for="nickname">Nickname / Display Name</label>
+                            <input type="text" class="form-control" name="nickname" id="nickname"
+                                   value="{{ user_obj.profile.nickname|default:'' }}"
+                                   placeholder="Optional display name">
+                            <div class="form-text">If set, this will be displayed instead of your real name throughout the site.</div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Save Nickname</button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <h5 class="card-title mb-3">Real Name</h5>
                     <form method="post" action="{% url 'users_update_name' %}" class="row g-3">
                         {% csrf_token %}
                         <div class="col-md-6">
                             <label class="form-label" for="first_name">First name</label>
-                            <input type="text" class="form-control" name="first_name" id="first_name"
-                                   value="{{ user_obj.first_name }}">
+                            <input type="text"
+                                   class="form-control"
+                                   name="first_name"
+                                   id="first_name"
+                                   value="{{ user_obj.first_name }}"
+                                   {% if user_obj.profile.name_locked %}disabled readonly style="background-color: #e9ecef; cursor: not-allowed;"{% endif %}>
+                            {% if user_obj.profile.name_locked %}
+                                <div class="form-text text-muted">
+                                    <span class="icon-size-small">{% icon 'lock' %}</span>
+                                    Your real name is locked for security.
+                                </div>
+                            {% elif user_obj.first_name or user_obj.last_name %}
+                                <div class="form-text text-muted">
+                                    Already set during signup and locked.
+                                </div>
+                            {% else %}
+                                <div class="form-text text-warning">
+                                    <span class="icon-size-small">{% icon 'info' %}</span>
+                                    Once you save your real name, it cannot be changed later.
+                                </div>
+                            {% endif %}
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="last_name">Last name</label>
-                            <input type="text" class="form-control" name="last_name" id="last_name"
-                                   value="{{ user_obj.last_name }}">
+                            <input type="text"
+                                   class="form-control"
+                                   name="last_name"
+                                   id="last_name"
+                                   value="{{ user_obj.last_name }}"
+                                   {% if user_obj.profile.name_locked %}disabled readonly style="background-color: #e9ecef; cursor: not-allowed;"{% endif %}>
+                            {% if user_obj.profile.name_locked %}
+                                <div class="form-text text-muted">
+                                    <span class="icon-size-small">{% icon 'lock' %}</span>
+                                    Your real name is locked for security.
+                                </div>
+                            {% elif user_obj.first_name or user_obj.last_name %}
+                                <div class="form-text text-muted">
+                                    Already set during signup and locked.
+                                </div>
+                            {% else %}
+                                <div class="form-text text-warning">
+                                    <span class="icon-size-small">{% icon 'info' %}</span>
+                                    Once you save your real name, it cannot be changed later.
+                                </div>
+                            {% endif %}
                         </div>
                         <div class="col-12">
-                            <button type="submit" class="btn btn-primary">Save Name</button>
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    {% if user_obj.profile.name_locked %}disabled{% endif %}>
+                                Save Real Name
+                            </button>
+                            {% if user_obj.profile.name_locked %}
+                                <small class="text-muted ms-2">
+                                    <span class="icon-size-small">{% icon 'lock' %}</span>
+                                    Locked
+                                </small>
+                            {% endif %}
                         </div>
                     </form>
 

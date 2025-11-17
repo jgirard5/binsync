@@ -245,7 +245,9 @@ def suspend_user_from_report(request, pk):
 
     # do NOT resolve
     report.action_taken = (
-        f"Suspended user {user.username}" if user else "Suspended user"
+        f"Suspended user {user.get_display_name()}"
+        if user
+        else "Suspended user"
     )
     report.save()
 
@@ -270,7 +272,9 @@ def reinstate_user_from_report(request, pk):
 
     # do NOT resolve
     report.action_taken = (
-        f"Reinstated user {user.username}" if user else "Reinstated user"
+        f"Reinstated user {user.get_display_name()}"
+        if user
+        else "Reinstated user"
     )
     report.save()
 
