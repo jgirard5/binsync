@@ -10,6 +10,12 @@ Description: Report System for Content
 AI Use: CHATGPT Code on 11/13/2025
 Prompt Summary: Requested implementation of a reporting system to work for listings and messages
 -->
+<!--
+Source / AI Citation
+Description: Direct Message Notification Permission Request
+AI Use: Claude on 11/14/2025
+Prompt Summary: Asked for a simple JS script to ask for notification permission and create pop-ups when messages appear for DMs
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static icons %}
 
@@ -54,7 +60,11 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
 </div>
 
 <script>
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
     const roomName = "{{ room_name }}";
+    const currentUser = "{{ request.user.username }}"
     console.log('Room name:', roomName);
     console.log('WebSocket URL:', 'ws://' + window.location.host + '/ws/chat/' + roomName + '/');
     const chatSocket = new WebSocket(
@@ -69,11 +79,40 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
         messageElement.innerHTML = '<strong>' + data.sender + ':</strong> <span>' + data.message + '</span>';
         messagesDiv.appendChild(messageElement);
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+        if (data.sender !== currentUser) {
+            showNotification(data.sender, data.message);
+        }
     };
 
     chatSocket.onclose = function(e) {
         console.error('Chat socket closed unexpectedly');
+        console.error('Close code:', e.code);
+        console.error('Close reason:', e.reason);
     };
+    chatSocket.onerror = function(e) {
+        console.error('WebSocket error:', e);
+    };
+    function showNotification(sender, message) {
+        if ('Notification' in window && Notification.permission === 'granted') {
+            if (document.hidden) {
+                const notification = new Notification('New message from ' + sender, {
+                    body: message,
+                    tag: 'message-' + Date.now()
+                });
+
+                // Close notification after 5 seconds
+                setTimeout(() => notification.close(), 5000);
+
+                // Focus window when notification is clicked
+                notification.onclick = function() {
+                    window.focus();
+                    notification.close();
+                };
+            }
+
+        }
+    }
 
     document.querySelector('#chat-message-input').focus();
     document.querySelector('#chat-message-input').onkeyup = function(e) {
