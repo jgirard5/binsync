@@ -153,9 +153,14 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
                     <div class="modal-body">
                         <input type="hidden" name="object_type" value="pickup">
                         <input type="hidden" name="object_id" value="{{ pickup.id }}">
-
-                        <label class="form-label">Reason</label>
-                        <textarea name="details" class="form-control" rows="4" required></textarea>
+                        <label class="form-label" for="details">Details</label>
+                        <textarea
+                            name="details"
+                            class="form-control"
+                            id="details"
+                            rows="4"
+                            required
+                        ></textarea>
                     </div>
 
                     <div class="modal-footer">
