@@ -10,6 +10,7 @@ from django.urls import path
 from .views import (
     ProfileView,
     UpdateNameView,
+    UpdateNicknameView,
     UpdateProfileImageView,
     UpdateProfileView,
     delete_account,
@@ -22,6 +23,11 @@ urlpatterns = [
         "name/",
         login_required(UpdateNameView.as_view()),
         name="users_update_name",
+    ),
+    path(
+        "nickname/",
+        login_required(UpdateNicknameView.as_view()),
+        name="users_update_nickname",
     ),
     path("api/welcome-seen/", welcome_seen_api, name="welcome_seen_api"),
     path(

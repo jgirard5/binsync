@@ -11,7 +11,7 @@ Prompt Summary: Asked how to create a welcome explainer of app for first time us
                 <h4 class="mb-3" id="welcomeLabel">Welcome to your new favorite recycling tool!</h4>
                 {% if perms.core.view_admin_dashboard %}
                     <p class="mb-4">
-                        Hi {{ request.user.first_name|default:request.user.username }}! We at BinSync are glad to
+                        Hi {{ request.user.get_display_name }}! We at BinSync are glad to
                         have you join our team as an admin!<br>
                         If you need help disposing of trash and recycling, you've come to the right place. If you
                         would like to make some extra cash by transporting recycling or trash for others, then
@@ -24,7 +24,7 @@ Prompt Summary: Asked how to create a welcome explainer of app for first time us
                     </p>
                 {% else %}
                     <p class="mb-4">
-                        Hi {{ request.user.first_name|default:request.user.username }}! We at BinSync are glad to
+                        Hi {{ request.user.get_display_name }}! We at BinSync are glad to
                         have you!<br>
                         If you need help disposing of trash and recycling, you've come to the right place. If you
                         would like to make some extra cash by transporting recycling or trash for others, then

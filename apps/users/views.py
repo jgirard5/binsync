@@ -76,16 +76,49 @@ class ProfileView(LoginRequiredMixin, View):
         return render(request, self.template_name, context)
 
 
+class UpdateNicknameView(LoginRequiredMixin, View):
+
+    def post(self, request):
+        profile = request.user.profile
+        nickname = request.POST.get("nickname", "").strip()
+        profile.nickname = nickname
+        profile.save()
+        messages.success(request, "Nickname updated.")
+        return redirect("profile")
+
+
 class UpdateNameView(LoginRequiredMixin, View):
 
-    # noinspection PyMethodMayBeStatic
     def post(self, request):
+        profile = request.user.profile
+
+        if profile.name_locked:
+            messages.error(
+                request, "Your real name is locked and cannot be changed."
+            )
+            return redirect("profile")
+
         first = request.POST.get("first_name", "").strip()
         last = request.POST.get("last_name", "").strip()
-        request.user.first_name = first
-        request.user.last_name = last
-        request.user.save()
-        messages.success(request, "Name updated.")
+
+        if first or last:
+            request.user.first_name = first
+            request.user.last_name = last
+            request.user.save()
+
+            profile.name_locked = True
+            profile.name_locked_at = timezone.now()
+            profile.save()
+
+            messages.warning(
+                request,
+                "Your real name has been saved and is "
+                "now locked for security purposes. "
+                "You can still update your nickname anytime.",
+            )
+        else:
+            messages.info(request, "No changes made to your real name.")
+
         return redirect("profile")
 
 

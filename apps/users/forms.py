@@ -18,6 +18,7 @@ import os
 
 from django import forms
 from django.contrib.auth.models import Group
+from django.utils import timezone
 
 from .models import Profile
 
@@ -67,6 +68,13 @@ class UserSignupForm(forms.Form):
         user.first_name = self.cleaned_data.get("first_name", "")
         user.last_name = self.cleaned_data.get("last_name", "")
         user.save()
+
+        profile = user.profile
+        if user.first_name or user.last_name:
+            profile.name_locked = True
+            profile.name_locked_at = timezone.now()
+            profile.save()
+
         group_name = self.cleaned_data.get("account_type") or "regular"
         group, _ = Group.objects.get_or_create(name=group_name)
         user.groups.add(group)

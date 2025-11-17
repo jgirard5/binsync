@@ -87,7 +87,7 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
                                     {% if report.reported_user.is_active %}
                                         <a href="{% url 'suspend_user_from_report' report.id %}"
                                            class="btn btn-warning btn-sm"
-                                           onclick="return confirm('Are you sure you want to suspend {{ report.reported_user.username }}? They will not be able to log in.')">
+                                           onclick="return confirm('Are you sure you want to suspend {{ report.reported_user.get_display_name }}? They will not be able to log in.')">
                                             Suspend User
                                         </a>
                                     {% else %}
