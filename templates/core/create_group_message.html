@@ -5,6 +5,7 @@ AI Use: Claude on 10/31/2025
 Prompt Summary: I requested a template to create a group chat, in which users could be added and the conversation name could be set
 -->
 {% extends "allauth/layouts/base.html" %}
+{% load static %}
 
 {% block content %}
 <div class="container mt-4">
@@ -20,14 +21,26 @@ Prompt Summary: I requested a template to create a group chat, in which users co
         
         <div class="mb-3">
             <label class="form-label">Select Participants</label>
-            {% for user in users %}
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="participants" value="{{ user.id }}" id="user{{ user.id }}">
-                    <label class="form-check-label" for="user{{ user.id }}">
-                        {{ user.get_display_name }}
+            <div class="border rounded p-3" style="max-height: 400px; overflow-y: auto;">
+                {% for user in users %}
+                    <label class="d-flex align-items-center p-2 rounded" for="user{{ user.id }}" style="cursor: pointer;">
+                        <input class="form-check-input me-3"
+                               type="checkbox"
+                               name="participants"
+                               value="{{ user.id }}"
+                               id="user{{ user.id }}"
+                               style="flex-shrink: 0; margin-top: 0;">
+                        <div class="me-3" style="flex-shrink: 0;">
+                            {% include "core/includes/user_profile_image.html" with user=user clickable=False size=40 %}
+                        </div>
+                        <div>
+                            <div class="fw-bold">{{ user.get_display_name }}</div>
+                            <small class="text-muted">@{{ user.username }}</small>
+                        </div>
                     </label>
-                </div>
-            {% endfor %}
+                {% endfor %}
+            </div>
+            <small class="text-muted d-block mt-2">Select one or more participants for the group</small>
         </div>
         
         <button type="submit" class="btn btn-primary">Create Group Chat</button>

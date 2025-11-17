@@ -13,6 +13,18 @@ Description: Updated navbar and footer design
 AI Use: Claude Code on 11/04/2025
 Prompt Summary: Modernized navbar and footer to match dashboard aesthetic
 -->
+<!--
+Source / AI Citation
+Description: Toast notification system for messages
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Asked how to prevent notifications from showing for conversations the user is already viewing
+-->
+<!--
+Source / AI Citation
+Description: Mobile navbar with profile header
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Asked for assistance restyling the navbar hamburger menu on small screens
+-->
 {% load static %}
 <!doctype html>
 <html lang="en">
@@ -46,6 +58,25 @@ Prompt Summary: Modernized navbar and footer to match dashboard aesthetic
                 </button>
 
                 <div class="collapse navbar-collapse" id="navbarNav">
+                    <div class="mobile-profile-header d-lg-none">
+                        <div class="d-flex align-items-center">
+                            {% if user.profile.image %}
+                                <img src="{{ user.profile.image.url }}"
+                                     alt="Profile"
+                                     class="rounded-circle me-3"
+                                     style="width: 48px; height: 48px; object-fit: cover;">
+                            {% else %}
+                                <img src="{% static 'images/default-avatar.png' %}"
+                                     alt="Profile"
+                                     class="rounded-circle me-3"
+                                     style="width: 48px; height: 48px; object-fit: cover;">
+                            {% endif %}
+                            <div>
+                                <div class="fw-semibold">{{ user.get_display_name }}</div>
+                                <small class="text-muted">@{{ user.username }}</small>
+                            </div>
+                        </div>
+                    </div>
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
                         <li class="nav-item">
                             <a class="nav-link-custom" href="{% url 'pickup_list' %}">Listings</a>
@@ -58,11 +89,21 @@ Prompt Summary: Modernized navbar and footer to match dashboard aesthetic
                         </li>
                         {% if perms.core.view_admin_dashboard %}
                             <li class="nav-item">
-                                <a class="btn btn-outline-primary btn-sm ms-lg-2" href="{% url 'admin_dashboard' %}">Admin
-                                    Dashboard</a>
+                                <a class="btn btn-outline-primary btn-sm ms-lg-2 admin-dashboard-link"
+                                   href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
                             </li>
                         {% endif %}
-                        <li class="nav-item ms-lg-2 dropdown">
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link-custom" href="{% url 'profile' %}">
+                                <i class="hgi-stroke hgi-user me-2"></i>Manage Account
+                            </a>
+                        </li>
+                        <li class="nav-item d-lg-none">
+                            <a class="nav-link-custom text-danger" href="{% url 'account_logout' %}">
+                                <i class="hgi-stroke hgi-logout-03 me-2"></i>Sign Out
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-2 dropdown d-none d-lg-block">
                             <a class="dropdown-toggle profile-dropdown-toggle" href="#" role="button"
                                id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                                 {% if user.profile.image %}
@@ -76,6 +117,28 @@ Prompt Summary: Modernized navbar and footer to match dashboard aesthetic
                                 {% endif %}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                                <li class="dropdown-profile-header">
+                                    <div class="d-flex align-items-center p-3">
+                                        {% if user.profile.image %}
+                                            <img src="{{ user.profile.image.url }}"
+                                                 alt="Profile"
+                                                 class="rounded-circle me-3"
+                                                 style="width: 48px; height: 48px; object-fit: cover;">
+                                        {% else %}
+                                            <img src="{% static 'images/default-avatar.png' %}"
+                                                 alt="Profile"
+                                                 class="rounded-circle me-3"
+                                                 style="width: 48px; height: 48px; object-fit: cover;">
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-semibold">{{ user.get_display_name }}</div>
+                                            <small class="text-muted">@{{ user.username }}</small>
+                                        </div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <hr class="dropdown-divider my-0">
+                                </li>
                                 <li><a class="dropdown-item" href="{% url 'profile' %}">
                                     <i class="hgi-stroke hgi-user me-2"></i>Manage Account
                                 </a></li>
@@ -106,6 +169,8 @@ Prompt Summary: Modernized navbar and footer to match dashboard aesthetic
 
     </div>
 
+    {% include "core/includes/toast_notification.html" %}
+
     <footer class="border-top py-4 mt-5">
         <div class="container">
             <div class="row">
@@ -127,38 +192,45 @@ Prompt Summary: Modernized navbar and footer to match dashboard aesthetic
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
 {% if user.is_authenticated %}
-<script>
-    // Global notification WebSocket
-    const notificationSocket = new WebSocket(
-        'ws://' + window.location.host + '/ws/notifications/'
-    );
-    notificationSocket.onmessage = function(e) {
-        const data = JSON.parse(e.data);
-        if (data.type === 'notification') {
-            if (data.chat_type === 'direct') {
-                showNotification(data.sender, data.message, 'direct', data.dm_id);
-            } else if (data.chat_type === 'group') {
-                showNotification(data.sender, data.message, 'group', data.group_id);
+    <script>
+        // Global notification WebSocket
+        const notificationSocket = new WebSocket(
+            'ws://' + window.location.host + '/ws/notifications/'
+        );
+        notificationSocket.onmessage = function (e) {
+            const data = JSON.parse(e.data);
+            if (data.type === 'notification') {
+                if (data.chat_type === 'direct') {
+                    showNotification(data.sender, data.message, 'direct', data.dm_id, data.sender_image, null);
+                } else if (data.chat_type === 'group') {
+                    showNotification(data.sender, data.message, 'group', data.group_id, data.sender_image, data.group_name);
+                }
             }
+        };
+        notificationSocket.onopen = function (e) {
+            console.log('Notification WebSocket connected');
+        };
+
+        function showNotification(sender, message, chatType, chatId, senderImage, groupName) {
+            const currentPath = window.location.pathname;
+
+            if (chatType === 'direct' && currentPath === `/messages/dm/${chatId}/`) {
+                return;
+            }
+            if (chatType === 'group' && currentPath === `/messages/group/${chatId}/`) {
+                return;
+            }
+
+            showToast(sender, message, chatType, chatId, senderImage, groupName);
         }
-    };
-    notificationSocket.onopen = function(e) {
-        console.log('Notification WebSocket connected');
-    };
-    function showNotification(sender, message, chatType, chatId) {
-        if (chatType === 'direct') {
-            alert(`New direct message from ${sender}: ${message}`);
-        } else if (chatType === 'group') {
-            alert(`New group message from ${sender}: ${message}`);
-        }
-    }
-    notificationSocket.onclose = function(e) {
-        console.error('Notification socket closed');
-    };
-    notificationSocket.onerror = function(e) {
-        console.error('Notification socket error:', e);
-    };
-</script>
+
+        notificationSocket.onclose = function (e) {
+            console.error('Notification socket closed');
+        };
+        notificationSocket.onerror = function (e) {
+            console.error('Notification socket error:', e);
+        };
+    </script>
 {% endif %}
 
 </body>

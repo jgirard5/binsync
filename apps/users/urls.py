@@ -9,6 +9,7 @@ from django.urls import path
 
 from .views import (
     ProfileView,
+    PublicProfileView,
     UpdateNameView,
     UpdateNicknameView,
     UpdateProfileImageView,
@@ -19,6 +20,11 @@ from .views import (
 
 urlpatterns = [
     path("profile/", login_required(ProfileView.as_view()), name="profile"),
+    path(
+        "profile/<str:username>/",
+        login_required(PublicProfileView.as_view()),
+        name="public_profile",
+    ),
     path(
         "name/",
         login_required(UpdateNameView.as_view()),
