@@ -7,11 +7,18 @@ input box for the currently logged-in user to contribute to the conversation
 -->
 <!--
 Source / AI Citation
+Description: Report System for Content
+AI Use: CHATGPT Code on 11/13/2025
+Prompt Summary: Requested implementation of a reporting system to work for listings and messages
+-->
+<!--
+Source / AI Citation
 Description: Direct Message Notification Permission Request
 AI Use: Claude on 11/14/2025
 Prompt Summary: Asked for a simple JS script to ask for notification permission and create pop-ups when messages appear for GCs
 -->
 {% extends "allauth/layouts/base.html" %}
+{% load static icons %}
 
 {% block content %}
 <div class="container mt-4">
@@ -20,12 +27,25 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
 
     <div id="chat-messages" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto;">
         {% for message in messages %}
-            <div class="mb-2">
-                <strong>{{ message.sender.username }}:</strong>
-                <span>{{ message.content }}</span>
-                <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>
-            </div>
-        {% endfor %}
+    <div class="mb-2 d-flex justify-content-between">
+
+        <div>
+            <strong>{{ message.sender.username }}:</strong>
+            <span>{{ message.content }}</span>
+            <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>
+        </div>
+
+        <!-- REPORT BUTTON -->
+        {% if message.sender != user %}
+            <button class="report-btn"
+                    onclick="openReportModal({{ message.id }}, 'message')"
+                    title="Report">
+                {% icon 'flag' %}
+            </button>
+        {% endif %}
+
+    </div>
+{% endfor %}
     </div>
 
     <div class="input-group">
@@ -102,4 +122,5 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
         messageInputDom.value = '';
     };
 </script>
+{% include "core/includes/report_modal.html" %}
 {% endblock %}

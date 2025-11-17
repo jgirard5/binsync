@@ -5,36 +5,14 @@
 # Prompt Summary: Requested minimal setup to separate permissions
 # for admin and regular users
 
+
+# Source / AI Citation
+# Description: Rework permissions so admin dashboard is visible
+# AI Use: ChatGPT on 11/15/2025
+# Prompt Summary: Requested help making admin dashboard visible,
+# updated apps.py and made signals.py
 from django.apps import AppConfig
-from django.db.models.signals import post_migrate
-
-
-def create_roles(sender, **kwargs):
-    from django.contrib.auth.models import Group, Permission
-    from django.contrib.contenttypes.models import ContentType
-
-    from apps.core.models import CorePermissions
-    from apps.listings.models import Pickup
-
-    regular_group, _ = Group.objects.get_or_create(name="regular")
-    admin_group, _ = Group.objects.get_or_create(name="admin")
-
-    core_ct = ContentType.objects.get_for_model(CorePermissions)
-    core_perms = Permission.objects.filter(
-        content_type=core_ct,
-        codename__in=["view_admin_dashboard", "manage_users"],
-    )
-
-    listings_ct = ContentType.objects.get_for_model(Pickup)
-    listings_perms = Permission.objects.filter(
-        content_type=listings_ct,
-        codename__in=["approve_pickup"],
-    )
-
-    # noinspection PyUnresolvedReferences
-    admin_group.permissions.set(list(core_perms) + list(listings_perms))
-
-    regular_group.permissions.clear()
+from django.db.models.signals import m2m_changed, post_migrate
 
 
 class CoreConfig(AppConfig):
@@ -42,4 +20,14 @@ class CoreConfig(AppConfig):
     name = "apps.core"
 
     def ready(self):
+        # Import safely here; apps are loaded
+        from django.contrib.auth.models import User
+
+        from apps.core.signals import create_roles, sync_user_admin_permissions
+
         post_migrate.connect(create_roles, sender=self)
+
+        # Sync permissions when users join or leave groups
+        m2m_changed.connect(
+            sync_user_admin_permissions, sender=User.groups.through
+        )
