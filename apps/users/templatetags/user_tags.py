@@ -10,12 +10,24 @@ from django.utils.html import format_html
 register = template.Library()
 
 
-@register.simple_tag
-def user_profile_link(user, css_class=""):
+@register.simple_tag(takes_context=True)
+def user_profile_link(context, user, css_class=""):
     if not user:
         return ""
 
     display_name = user.get_display_name()
+    request = context.get("request")
+
+    if request and request.user == user:
+        if css_class:
+            return format_html(
+                '<span class="{css_class}">{name}</span>',
+                css_class=css_class,
+                name=display_name,
+            )
+        else:
+            return display_name
+
     profile_url = reverse("public_profile", kwargs={"username": user.username})
 
     if css_class:
