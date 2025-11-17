@@ -1,0 +1,30 @@
+<!--
+Source / AI Citation
+Description: Chat message component for other users' messages
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Asked for help creating stylized messages with profile pictures
+-->
+{% load static %}
+<div class="d-flex mb-3">
+    <div class="me-2">
+        {% include "core/includes/user_profile_image.html" with user=message.sender clickable=True size=40 %}
+    </div>
+    <div class="d-flex flex-column" style="max-width: 70%;">
+        <div class="bg-light rounded p-2 mb-1">
+            <strong class="d-block mb-1">
+                <a href="{% url 'public_profile' message.sender.username %}" class="text-decoration-none">
+                    {{ message.sender.get_display_name }}
+                </a>
+            </strong>
+            {{ message.content }}
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>
+            <button class="btn btn-link btn-sm text-muted p-0 ms-2"
+                    onclick="openReportModal({{ message.id }}, 'message')"
+                    title="Report">
+                {% load icons %}{% icon 'flag' %}
+            </button>
+        </div>
+    </div>
+</div>
