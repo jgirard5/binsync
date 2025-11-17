@@ -7,111 +7,109 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
 {% extends "allauth/layouts/base.html" %}
 {% load static icons %}
 {% block content %}
-
-    <h1>Reports Dashboard</h1>
-
-    {% if reports %}
-        <table class="table">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Reporter</th>
-                <th>Content</th>
-                <th>Type</th>
-                <th>Details</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-
-            <tbody>
-            {% for report in reports %}
+    <div class="container py-4">
+        <h1>Reports Dashboard</h1>
+        {% if reports %}
+            <table class="table">
+                <thead>
                 <tr>
-                    <td>{{ report.id }}</td>
-                    <td>{{ report.reporter }}</td>
+                    <th>ID</th>
+                    <th>Reporter</th>
+                    <th>Content</th>
+                    <th>Type</th>
+                    <th>Details</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
 
-                    <!-- CONTENT -->
-                    <td>
-                        {% if report.content_object %}
+                <tbody>
+                {% for report in reports %}
+                    <tr>
+                        <td>{{ report.id }}</td>
+                        <td>{{ report.reporter }}</td>
 
-                            {% if report.content_type.model == "message" %}
-                                {{ report.content_object.text }}
+                        <!-- CONTENT -->
+                        <td>
+                            {% if report.content_object %}
 
-                            {% elif report.content_type.model == "pickup" %}
-                                <a href="{% url 'pickup_detail' report.content_object.id %}">
-                                    {{ report.content_object.title }}
-                                </a>
+                                {% if report.content_type.model == "message" %}
+                                    {{ report.content_object.text }}
+
+                                {% elif report.content_type.model == "pickup" %}
+                                    <a href="{% url 'pickup_detail' report.content_object.id %}">
+                                        {{ report.content_object.title }}
+                                    </a>
+
+                                {% else %}
+                                    {{ report.content_object }}
+                                {% endif %}
 
                             {% else %}
-                                {{ report.content_object }}
+                                <span class="text-muted fst-italic">[Content Removed]</span>
                             {% endif %}
+                        </td>
 
-                        {% else %}
-                            <span class="text-muted fst-italic">[Content Removed]</span>
-                        {% endif %}
-                    </td>
+                        <td>{{ report.content_type.model }}</td>
+                        <td>{{ report.details|default:"None" }}</td>
 
-                    <td>{{ report.content_type.model }}</td>
-                    <td>{{ report.details|default:"None" }}</td>
+                        <!-- STATUS -->
+                        <td>
+                            {% if report.resolved %}
+                                <span class="text-success">{% icon 'check-circle' %} Resolved</span>
+                            {% else %}
+                                <span class="text-warning">{% icon 'alert-circle' %} Pending</span>
+                            {% endif %}
+                        </td>
 
-                    <!-- STATUS -->
-                    <td>
-                        {% if report.resolved %}
-                            <span class="text-success">{% icon 'check-circle' %} Resolved</span>
-                        {% else %}
-                            <span class="text-warning">{% icon 'alert-circle' %} Pending</span>
-                        {% endif %}
-                    </td>
+                        <!-- ACTIONS -->
+                        <td>
 
-                    <!-- ACTIONS -->
-                    <td>
+                            {% if not report.resolved %}
 
-                        {% if not report.resolved %}
-
-                            <!-- Resolve -->
-                            <a href="{% url 'resolve_report' report.id %}"
-                               class="btn btn-success btn-sm">
-                                Resolve
-                            </a>
-
-                            <!-- Delete Content -->
-                            {% if report.content_object %}
-                                <a href="{% url 'delete_reported_content' report.id %}"
-                                   class="btn btn-danger btn-sm"
-                                   onclick="return confirm('Are you sure you want to delete this content? This action cannot be undone.')">
-                                    Delete Content
+                                <!-- Resolve -->
+                                <a href="{% url 'resolve_report' report.id %}"
+                                   class="btn btn-success btn-sm">
+                                    Resolve
                                 </a>
-                            {% endif %}
 
-                            <!-- Suspend / Reinstate -->
-                            {% if report.reported_user %}
-                                {% if report.reported_user.is_active %}
-                                    <a href="{% url 'suspend_user_from_report' report.id %}"
-                                       class="btn btn-warning btn-sm"
-                                       onclick="return confirm('Are you sure you want to suspend {{ report.reported_user.username }}? They will not be able to log in.')">
-                                        Suspend User
-                                    </a>
-                                {% else %}
-                                    <a href="{% url 'reinstate_user_from_report' report.id %}"
-                                       class="btn btn-primary btn-sm">
-                                        Reinstate User
+                                <!-- Delete Content -->
+                                {% if report.content_object %}
+                                    <a href="{% url 'delete_reported_content' report.id %}"
+                                       class="btn btn-danger btn-sm"
+                                       onclick="return confirm('Are you sure you want to delete this content? This action cannot be undone.')">
+                                        Delete Content
                                     </a>
                                 {% endif %}
+
+                                <!-- Suspend / Reinstate -->
+                                {% if report.reported_user %}
+                                    {% if report.reported_user.is_active %}
+                                        <a href="{% url 'suspend_user_from_report' report.id %}"
+                                           class="btn btn-warning btn-sm"
+                                           onclick="return confirm('Are you sure you want to suspend {{ report.reported_user.username }}? They will not be able to log in.')">
+                                            Suspend User
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'reinstate_user_from_report' report.id %}"
+                                           class="btn btn-primary btn-sm">
+                                            Reinstate User
+                                        </a>
+                                    {% endif %}
+                                {% endif %}
+
+                            {% else %}
+                                <span class="text-muted fst-italic">No actions available</span>
                             {% endif %}
 
-                        {% else %}
-                            <span class="text-muted fst-italic">No actions available</span>
-                        {% endif %}
+                        </td>
 
-                    </td>
-
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-
-    {% else %}
-        <p>No reports found.</p>
-    {% endif %}
-
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No reports found.</p>
+        {% endif %}
+    </div>
 {% endblock %}
