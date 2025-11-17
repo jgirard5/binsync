@@ -18,15 +18,16 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
 -->
 {% extends "allauth/layouts/base.html" %}
 {% load static icons %}
+{% load user_tags %}
 
 {% block content %}
 <div class="container mt-4">
     <h1>
         Direct Message with
         {% if dm.user1 == request.user %}
-            {{ dm.user2.get_display_name }}
+            {% user_profile_link dm.user2 %}
         {% else %}
-            {{ dm.user1.get_display_name }}
+            {% user_profile_link dm.user1 %}
         {% endif %}
     </h1>
 
@@ -35,7 +36,7 @@ Prompt Summary: Asked for a simple JS script to ask for notification permission 
     <div class="mb-2 d-flex justify-content-between">
 
         <div>
-            <strong>{{ message.sender.get_display_name }}:</strong>
+            <strong>{% user_profile_link message.sender %}:</strong>
             <span>{{ message.content }}</span>
             <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>
         </div>
