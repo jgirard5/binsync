@@ -194,8 +194,9 @@ Prompt Summary: Asked for assistance restyling the navbar hamburger menu on smal
 {% if user.is_authenticated %}
     <script>
         // Global notification WebSocket
+        const protocol = window.location.protocol === 'https' ? 'wss:' : 'ws:';
         const notificationSocket = new WebSocket(
-            'ws://' + window.location.host + '/ws/notifications/'
+            protocol + '//' + window.location.host + '/notifications/'
         );
         notificationSocket.onmessage = function (e) {
             const data = JSON.parse(e.data);
