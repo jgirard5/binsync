@@ -1,3 +1,10 @@
+# Source / AI Citation
+# Description: Enhanced notification data with profile images and group names
+# AI Use: Claude Code on 11/17/2025
+# Prompt Summary: Requested way to provide additional details
+# to the toast notifications
+
+
 import json
 
 from channels.db import database_sync_to_async
@@ -51,20 +58,23 @@ class ChatConsumer(AsyncWebsocketConsumer):
         if self.room_name.startswith("dm_"):
             recipient_id = await self.get_recipient_id()
             if recipient_id:
+                sender_image = await self.get_sender_image(user)
                 await self.channel_layer.group_send(
                     f"user_{recipient_id}_notifications",
                     {
                         "type": "notification_message",
                         "message": message,
                         "sender": sender_username,
+                        "sender_image": sender_image,
                         "dm_id": self.room_name.replace("dm_", ""),
                         "chat_type": "direct",
                     },
                 )
         elif self.room_name.startswith("group_"):
             participant_ids = await self.get_group_participants()
+            sender_image = await self.get_sender_image(user)
+            group_name = await self.get_group_name()
             for participant_id in participant_ids:
-                # Ensure users can't notify themselves
                 if participant_id != user.id:
                     await self.channel_layer.group_send(
                         f"user_{participant_id}_notifications",
@@ -72,7 +82,9 @@ class ChatConsumer(AsyncWebsocketConsumer):
                             "type": "notification_message",
                             "message": message,
                             "sender": sender_username,
+                            "sender_image": sender_image,
                             "group_id": self.room_name.replace("group_", ""),
+                            "group_name": group_name,
                             "chat_type": "group",
                         },
                     )
@@ -110,6 +122,21 @@ class ChatConsumer(AsyncWebsocketConsumer):
             # Return list of all participant IDs
             return list(group.participants.values_list("id", flat=True))
         return []
+
+    @database_sync_to_async
+    def get_sender_image(self, user):
+        if user.profile.image:
+            return user.profile.image.url
+        return "/static/images/default-avatar.png"
+
+    @database_sync_to_async
+    def get_group_name(self):
+        room_name = self.room_name
+        if room_name.startswith("group_"):
+            group_id = room_name.replace("group_", "")
+            group = GroupMessage.objects.get(id=group_id)
+            return group.name
+        return ""
 
     @database_sync_to_async
     def save_message(self, user, content):
@@ -158,8 +185,10 @@ class NotificationConsumer(AsyncWebsocketConsumer):
                     "type": "notification",
                     "message": event["message"],
                     "sender": event["sender"],
+                    "sender_image": event.get("sender_image"),
                     "dm_id": event.get("dm_id"),
                     "group_id": event.get("group_id"),
+                    "group_name": event.get("group_name"),
                     "chat_type": event.get("chat_type"),
                 }
             )

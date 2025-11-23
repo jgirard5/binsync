@@ -1,0 +1,34 @@
+<!--
+Source / AI Citation
+Description: Reusable user profile image component
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Asked to create reusable profile picture component for use throughout app
+-->
+{% load static %}
+{% if clickable %}
+    <a href="{% url 'public_profile' user.username %}">
+        {% if user.profile.image %}
+            <img src="{{ user.profile.image.url }}"
+                 alt="{{ user.get_display_name }}"
+                 class="rounded-circle"
+                 style="width: {{ size|default:'40' }}px; height: {{ size|default:'40' }}px; object-fit: cover;">
+        {% else %}
+            <img src="{% static 'images/default-avatar.png' %}"
+                 alt="{{ user.get_display_name }}"
+                 class="rounded-circle"
+                 style="width: {{ size|default:'40' }}px; height: {{ size|default:'40' }}px; object-fit: cover;">
+        {% endif %}
+    </a>
+{% else %}
+    {% if user.profile.image %}
+        <img src="{{ user.profile.image.url }}"
+             alt="{{ user.get_display_name }}"
+             class="rounded-circle"
+             style="width: {{ size|default:'40' }}px; height: {{ size|default:'40' }}px; object-fit: cover;">
+    {% else %}
+        <img src="{% static 'images/default-avatar.png' %}"
+             alt="{{ user.get_display_name }}"
+             class="rounded-circle"
+             style="width: {{ size|default:'40' }}px; height: {{ size|default:'40' }}px; object-fit: cover;">
+    {% endif %}
+{% endif %}

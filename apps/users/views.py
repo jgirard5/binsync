@@ -18,7 +18,7 @@ from django.contrib.auth import get_user_model, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views import View
 
@@ -223,3 +223,21 @@ class UpdateProfileView(LoginRequiredMixin, View):
 
         messages.success(request, "Profile updated successfully.")
         return redirect("profile")
+
+
+class PublicProfileView(LoginRequiredMixin, View):
+    template_name = "users/public_profile.html"
+
+    def get(self, request, username):
+        profile_user = get_object_or_404(User, username=username)
+        profile, created = Profile.objects.get_or_create(user=profile_user)
+
+        # Check if viewing own profile, if so, send to own profile page
+        if profile_user == request.user:
+            return redirect("profile")
+
+        context = {
+            "profile_user": profile_user,
+            "profile": profile,
+        }
+        return render(request, self.template_name, context)
