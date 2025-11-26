@@ -98,11 +98,11 @@ Prompt Summary: Asked for assistance improving the UI of the table and replacing
                             </td>
 
                             <td>
-                                <span class="badge bg-secondary">{{ report.content_type.model|title }}</span>
+                                <span class="text-muted">{{ report.content_type.model|title }}</span>
                             </td>
                             <td>
                                 {% if report.details %}
-                                    <div class="text-truncate" style="max-width: 200px;" title="{{ report.details }}">
+                                    <div class="details-scrollable">
                                         {{ report.details }}
                                     </div>
                                 {% else %}
@@ -112,9 +112,9 @@ Prompt Summary: Asked for assistance improving the UI of the table and replacing
 
                             <td>
                                 {% if report.resolved %}
-                                    <span class="text-success">{% icon 'check-circle' %} Resolved</span>
+                                    <span class="badge bg-success">{% icon 'check-circle' %} Resolved</span>
                                 {% else %}
-                                    <span class="text-warning">{% icon 'alert-circle' %} Pending</span>
+                                    <span class="badge bg-warning text-dark">{% icon 'alert-circle' %} Pending</span>
                                 {% endif %}
                             </td>
 
@@ -252,11 +252,40 @@ Prompt Summary: Asked for assistance improving the UI of the table and replacing
         td:has(.clickable-pickup) {
             padding: 0.5rem;
         }
+
+        .details-scrollable {
+            max-width: 250px;
+            max-height: 100px;
+            overflow-y: auto;
+            word-wrap: break-word;
+            padding: 0.25rem 0.5rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        .details-scrollable::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .details-scrollable::-webkit-scrollbar-track {
+            background: #e9ecef;
+            border-radius: 3px;
+        }
+
+        .details-scrollable::-webkit-scrollbar-thumb {
+            background: #adb5bd;
+            border-radius: 3px;
+        }
+
+        .details-scrollable::-webkit-scrollbar-thumb:hover {
+            background: #6c757d;
+        }
     </style>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // Make messages clickable
             document.querySelectorAll('.clickable-message').forEach(function (element) {
                 element.addEventListener('click', function (e) {
                     if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.closest('a') || e.target.closest('button')) {
@@ -266,7 +295,6 @@ Prompt Summary: Asked for assistance improving the UI of the table and replacing
                 });
             });
 
-            // Make pickups clickable
             document.querySelectorAll('.clickable-pickup').forEach(function (element) {
                 element.addEventListener('click', function (e) {
                     if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || e.target.closest('a') || e.target.closest('button')) {
