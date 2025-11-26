@@ -23,60 +23,72 @@ Description: Removed in-page notifications
 AI Use: Claude Code on 11/17/2025
 Prompt Summary: Asked how to prevent notifications from showing for conversations the user is already viewing
 -->
+<!--
+Source / AI Citation
+Description: Added scroll-to and highlight for reported messages
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Requested assistance implementing scrolling to specific messages when the link to a message is clicked
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static icons %}
 {% load user_tags %}
 
 {% block content %}
-<div class="container mt-4">
-    <h1>{{ group.name }}</h1>
-    <p class="text-muted">{{ group.participants.count }} members</p>
+    <div class="container mt-4">
+        <div class="mb-3">
+            <button onclick="window.history.back()" class="btn btn-outline-secondary btn-sm">
+                {% icon 'arrow-left' %} Back
+            </button>
+        </div>
 
-    <div id="chat-messages" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto;">
-        {% for message in messages %}
-            {% if message.sender == request.user %}
-                {% include "core/includes/chat_message_right.html" %}
-            {% else %}
-                {% include "core/includes/chat_message_left.html" %}
-            {% endif %}
-        {% endfor %}
+        <h1>{{ group.name }}</h1>
+        <p class="text-muted">{{ group.participants.count }} members</p>
+
+        <div id="chat-messages" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto;">
+            {% for message in messages %}
+                {% if message.sender == request.user %}
+                    {% include "core/includes/chat_message_right.html" %}
+                {% else %}
+                    {% include "core/includes/chat_message_left.html" %}
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="chat-message-input" class="form-control" placeholder="Type a message...">
+            <button id="chat-message-submit" class="btn btn-primary">Send</button>
+        </div>
     </div>
 
-    <div class="input-group">
-        <input type="text" id="chat-message-input" class="form-control" placeholder="Type a message...">
-        <button id="chat-message-submit" class="btn btn-primary">Send</button>
-    </div>
-</div>
+    <script>
+        const roomName = "{{ room_name }}";
+        const currentUser = "{{ request.user.username }}";
+        const currentUserImage = "{% if request.user.profile.image %}{{ request.user.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}";
 
-<script>
-    const roomName = "{{ room_name }}";
-    const currentUser = "{{ request.user.username }}";
-    const currentUserImage = "{% if request.user.profile.image %}{{ request.user.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}";
+        const userImages = {
+            {% for participant in group.participants.all %}
+                "{{ participant.username }}": "{% if participant.profile.image %}{{ participant.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}",
+            {% endfor %}
+        };
 
-    const userImages = {
-        {% for participant in group.participants.all %}
-        "{{ participant.username }}": "{% if participant.profile.image %}{{ participant.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}",
-        {% endfor %}
-    };
+        const userDisplayNames = {
+            {% for participant in group.participants.all %}
+                "{{ participant.username }}": "{{ participant.get_display_name }}",
+            {% endfor %}
+        };
 
-    const userDisplayNames = {
-        {% for participant in group.participants.all %}
-        "{{ participant.username }}": "{{ participant.get_display_name }}",
-        {% endfor %}
-    };
+        const chatSocket = new WebSocket(
+            'ws://' + window.location.host + '/ws/chat/' + roomName + '/'
+        );
 
-    const chatSocket = new WebSocket(
-        'ws://' + window.location.host + '/ws/chat/' + roomName + '/'
-    );
+        chatSocket.onmessage = function (e) {
+            const data = JSON.parse(e.data);
+            const messagesDiv = document.querySelector('#chat-messages');
+            const messageElement = document.createElement('div');
 
-    chatSocket.onmessage = function(e) {
-        const data = JSON.parse(e.data);
-        const messagesDiv = document.querySelector('#chat-messages');
-        const messageElement = document.createElement('div');
-
-        if (data.sender === currentUser) {
-            messageElement.className = 'd-flex justify-content-end mb-3';
-            messageElement.innerHTML = `
+            if (data.sender === currentUser) {
+                messageElement.className = 'd-flex justify-content-end mb-3';
+                messageElement.innerHTML = `
                 <div class="d-flex flex-column align-items-end" style="max-width: 70%;">
                     <div class="bg-primary text-white rounded p-2 mb-1">
                         ${data.message}
@@ -90,13 +102,13 @@ Prompt Summary: Asked how to prevent notifications from showing for conversation
                          style="width: 40px; height: 40px; object-fit: cover;">
                 </div>
             `;
-        } else {
-            const senderImage = userImages[data.sender] || "{% static 'images/default-avatar.png' %}";
-            const senderDisplayName = userDisplayNames[data.sender] || data.sender;
-            const senderProfileUrl = "/users/profile/" + data.sender + "/";
+            } else {
+                const senderImage = userImages[data.sender] || "{% static 'images/default-avatar.png' %}";
+                const senderDisplayName = userDisplayNames[data.sender] || data.sender;
+                const senderProfileUrl = "/users/profile/" + data.sender + "/";
 
-            messageElement.className = 'd-flex mb-3';
-            messageElement.innerHTML = `
+                messageElement.className = 'd-flex mb-3';
+                messageElement.innerHTML = `
                 <div class="me-2">
                     <a href="${senderProfileUrl}">
                         <img src="${senderImage}"
@@ -115,38 +127,57 @@ Prompt Summary: Asked how to prevent notifications from showing for conversation
                     <small class="text-muted">Just now</small>
                 </div>
             `;
-        }
+            }
 
-        messagesDiv.appendChild(messageElement);
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-    };
+            messagesDiv.appendChild(messageElement);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        };
 
-    chatSocket.onclose = function(e) {
-        console.error('Chat socket closed unexpectedly');
-        console.error('Close code:', e.code);
-        console.error('Close reason:', e.reason);
-    };
+        chatSocket.onclose = function (e) {
+            console.error('Chat socket closed unexpectedly');
+            console.error('Close code:', e.code);
+            console.error('Close reason:', e.reason);
+        };
 
-    chatSocket.onerror = function(e) {
-        console.error('WebSocket error:', e);
-    };
+        chatSocket.onerror = function (e) {
+            console.error('WebSocket error:', e);
+        };
 
-    document.querySelector('#chat-message-input').focus();
-    document.querySelector('#chat-message-input').onkeyup = function(e) {
-        if (e.keyCode === 13) {
-            document.querySelector('#chat-message-submit').click();
-        }
-    };
+        document.querySelector('#chat-message-input').focus();
+        document.querySelector('#chat-message-input').onkeyup = function (e) {
+            if (e.keyCode === 13) {
+                document.querySelector('#chat-message-submit').click();
+            }
+        };
 
-    document.querySelector('#chat-message-submit').onclick = function(e) {
-        const messageInputDom = document.querySelector('#chat-message-input');
-        const message = messageInputDom.value;
-        chatSocket.send(JSON.stringify({
-            'message': message,
-            'sender': '{{ request.user.username }}'
-        }));
-        messageInputDom.value = '';
-    };
-</script>
-{% include "core/includes/report_modal.html" %}
+        document.querySelector('#chat-message-submit').onclick = function (e) {
+            const messageInputDom = document.querySelector('#chat-message-input');
+            const message = messageInputDom.value;
+            chatSocket.send(JSON.stringify({
+                'message': message,
+                'sender': '{{ request.user.username }}'
+            }));
+            messageInputDom.value = '';
+        };
+
+        // Scroll to and highlight reported message if URL has hash
+        window.addEventListener('load', function () {
+            if (window.location.hash) {
+                const targetId = window.location.hash.substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({behavior: 'smooth', block: 'center'});
+
+                    targetElement.style.backgroundColor = '#fff3cd';
+                    targetElement.style.borderRadius = '8px';
+                    targetElement.style.transition = 'background-color 2s ease-in-out';
+
+                    setTimeout(() => {
+                        targetElement.style.backgroundColor = '';
+                    }, 3000);
+                }
+            }
+        });
+    </script>
+    {% include "core/includes/report_modal.html" %}
 {% endblock %}

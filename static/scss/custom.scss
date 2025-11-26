@@ -1,13 +1,13 @@
 // Custom Bootstrap Theme
 $primary: #135E4B;
-$secondary: #CCDCDB;
+$secondary: #4CB572;;
 $success: #4CB572;
 $info: #A1D8B5;
 $warning: #FFC107;
 $danger: #DC3545;
 
 // Custom accent color
-$accent: #4CB572;
+$accent: #395c7c;
 
 // Import Bootstrap after color vars are defined so that we override Bootstrap defaults
 @import "../../node_modules/bootstrap/scss/bootstrap";

@@ -4,27 +4,38 @@ Description: Chat message component for other users' messages
 AI Use: Claude Code on 11/17/2025
 Prompt Summary: Asked for help creating stylized messages with profile pictures
 -->
+<!--
+Source / AI Citation
+Description: Added visual indicator for deleted messages
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Asked how to make hidden messages show for admin review
+-->
 {% load static %}
-<div class="d-flex mb-3">
+<div class="d-flex mb-3" id="message-{{ message.id }}">
     <div class="me-2">
         {% include "core/includes/user_profile_image.html" with user=message.sender clickable=True size=40 %}
     </div>
     <div class="d-flex flex-column" style="max-width: 70%;">
-        <div class="bg-light rounded p-2 mb-1">
+        <div class="bg-light rounded p-2 mb-1 {% if message.is_deleted %}border border-danger{% endif %}">
             <strong class="d-block mb-1">
                 <a href="{% url 'public_profile' message.sender.username %}" class="text-decoration-none">
                     {{ message.sender.get_display_name }}
                 </a>
+                {% if message.is_deleted %}
+                    <span class="badge bg-danger ms-1">Hidden</span>
+                {% endif %}
             </strong>
             {{ message.content }}
         </div>
         <div class="d-flex justify-content-between align-items-center">
             <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>
-            <button class="btn btn-link btn-sm text-muted p-0 ms-2"
-                    onclick="openReportModal({{ message.id }}, 'message')"
-                    title="Report">
-                {% load icons %}{% icon 'flag' %}
-            </button>
+            {% if not message.is_deleted %}
+                <button class="btn btn-link btn-sm text-muted p-0 ms-2"
+                        onclick="openReportModal({{ message.id }}, 'message')"
+                        title="Report">
+                    {% load icons %}{% icon 'flag' %}
+                </button>
+            {% endif %}
         </div>
     </div>
 </div>

@@ -4,6 +4,13 @@
 # Prompt Summary: Requested implementation of a comprehensive pickup listings
 # feature to replace the unused PickupRequest model from core app
 
+# Source / AI Citation
+# Description: Added soft deletion and
+# ability for admins to see soft deleted pickup requests
+# AI Use: Claude Code on 11/17/2025
+# Prompt Summary: Asked how to only allow admins to see pickup requests
+# that are soft deleted
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
@@ -29,9 +36,12 @@ class PickupListView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        queryset = Pickup.objects.select_related(
-            "posted_by", "assigned_to"
-        ).prefetch_related("images")
+        # Filter out deleted pickups
+        queryset = (
+            Pickup.objects.filter(is_deleted=False)
+            .select_related("posted_by", "assigned_to")
+            .prefetch_related("images")
+        )
 
         status = self.request.GET.get("status")
         min_price = self.request.GET.get("min_price")
@@ -73,7 +83,14 @@ class PickupDetailView(DetailView):
     context_object_name = "pickup"
 
     def get_queryset(self):
-        return Pickup.objects.select_related(
+        if self.request.user.is_authenticated and self.request.user.has_perm(
+            "core.view_admin_dashboard"
+        ):
+            queryset = Pickup.objects.all()
+        else:
+            queryset = Pickup.objects.filter(is_deleted=False)
+
+        return queryset.select_related(
             "posted_by", "assigned_to"
         ).prefetch_related("images")
 
@@ -209,14 +226,18 @@ class MyPickupsView(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
 
         context["posted_pickups"] = (
-            Pickup.objects.filter(posted_by=self.request.user)
+            Pickup.objects.filter(
+                posted_by=self.request.user, is_deleted=False
+            )
             .select_related("assigned_to")
             .prefetch_related("images")
             .order_by("-created_at")
         )
 
         context["assigned_pickups"] = (
-            Pickup.objects.filter(assigned_to=self.request.user)
+            Pickup.objects.filter(
+                assigned_to=self.request.user, is_deleted=False
+            )
             .select_related("posted_by")
             .prefetch_related("images")
             .order_by("-created_at")
