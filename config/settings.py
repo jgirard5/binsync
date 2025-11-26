@@ -13,7 +13,7 @@ DEBUG = os.getenv("DEBUG", "False") == "True"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
-REDIS_URL = os.getenv("REDIS_URL")
+REDIS_URL = os.getenv("REDISCLOUD_URL") or os.getenv("REDIS_URL")
 
 if not SECRET_KEY and not DEBUG:
     raise ValueError("No DJANGO_SECRET_KEY. Required in production.")
