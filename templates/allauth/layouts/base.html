@@ -36,6 +36,10 @@ Prompt Summary: Asked for assistance restyling the navbar hamburger menu on smal
     <link rel="stylesheet" href="https://use.hugeicons.com/font/icons.css"/>
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
     <link rel="icon" href="{% static 'favicon.ico' %}">
+    <script>
+        // Global WebSocket protocol variable (avoids 'redefining a const' error)
+        window.protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    </script>
 </head>
 <body>
 <div class="site-wrap">
@@ -195,7 +199,7 @@ Prompt Summary: Asked for assistance restyling the navbar hamburger menu on smal
     <script>
         // Global notification WebSocket
         const notificationSocket = new WebSocket(
-            'ws://' + window.location.host + '/ws/notifications/'
+            protocol + '//' + window.location.host + '/notifications/'
         );
         notificationSocket.onmessage = function (e) {
             const data = JSON.parse(e.data);
@@ -225,7 +229,9 @@ Prompt Summary: Asked for assistance restyling the navbar hamburger menu on smal
         }
 
         notificationSocket.onclose = function (e) {
-            console.error('Notification socket closed');
+            if (e.code !== 1000 && e.code !== 1001) {
+                console.error('Notification socket closed unexpectedly. Code:', e.code, 'Reason:', e.reason);
+            }
         };
         notificationSocket.onerror = function (e) {
             console.error('Notification socket error:', e);

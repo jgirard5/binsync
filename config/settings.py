@@ -13,7 +13,7 @@ DEBUG = os.getenv("DEBUG", "False") == "True"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
-REDIS_URL = os.getenv("REDIS_URL")
+REDIS_URL = os.getenv("REDISCLOUD_URL") or os.getenv("REDIS_URL")
 
 if not SECRET_KEY and not DEBUG:
     raise ValueError("No DJANGO_SECRET_KEY. Required in production.")
@@ -101,12 +101,6 @@ TEMPLATES = [
     },
 ]
 
-# --- Channel Configuration ---
-
-CHANNEL_LAYERS = {
-    "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}
-}
-
 ASGI_APPLICATION = "config.asgi.application"
 
 WSGI_APPLICATION = "config.wsgi.application"
@@ -168,6 +162,11 @@ else:
 
 # --- Security behind Heroku’s proxy ---
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+if not DEBUG:
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -236,5 +235,14 @@ DJANGO_ICONS = {
         "person-check": {"name": "hgi-stroke hgi-user-check-01"},
         "hand-thumbs-up": {"name": "hgi-stroke hgi-thumbs-up"},
         "arrow-left": {"name": "hgi-stroke hgi-arrow-left-01"},
+        "undo": {"name": "hgi-stroke hgi-undo"},
+        "eye": {"name": "hgi-stroke hgi-view"},
+        "eye-slash": {"name": "hgi-stroke hgi-view-off-slash"},
+        "reinstate-person": {"name": "hgi-stroke hgi-user-check-02"},
+        "suspend-person": {"name": "hgi-stroke hgi-user-minus-01"},
+        "more-horizontal-circle": {
+            "name": "hgi-stroke hgi-more-horizontal-circle-02"
+        },
+        "camera-off": {"name": "hgi-stroke hgi-camera-off-01"},
     },
 }

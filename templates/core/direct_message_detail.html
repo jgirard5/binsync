@@ -22,12 +22,24 @@ Description: Removed in-page notifications
 AI Use: Claude Code on 11/17/2025
 Prompt Summary: Asked how to prevent notifications from showing for conversations the user is already viewing
 -->
+<!--
+Source / AI Citation
+Description: Added scroll-to and highlight for reported messages
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Requested assistance implementing scrolling to specific messages when the link to a message is clicked
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static icons %}
 {% load user_tags %}
 
 {% block content %}
     <div class="container mt-4">
+        <div class="mb-3">
+            <button onclick="window.history.back()" class="btn btn-outline-secondary btn-sm">
+                {% icon 'arrow-left' %} Back
+            </button>
+        </div>
+
         <h1>
             Direct Message with
             {% if dm.user1 == request.user %}
@@ -63,9 +75,9 @@ Prompt Summary: Asked how to prevent notifications from showing for conversation
         const otherUserProfileUrl = "/users/profile/" + otherUser + "/";
 
         console.log('Room name:', roomName);
-        console.log('WebSocket URL:', 'ws://' + window.location.host + '/ws/chat/' + roomName + '/');
+        console.log('WebSocket URL:', protocol + '//' + window.location.host + '/chat/' + roomName + '/');
         const chatSocket = new WebSocket(
-            'ws://' + window.location.host + '/ws/chat/' + roomName + '/'
+            protocol + '//' + window.location.host + '/chat/' + roomName + '/'
         );
 
         chatSocket.onmessage = function (e) {
@@ -117,10 +129,11 @@ Prompt Summary: Asked how to prevent notifications from showing for conversation
         };
 
         chatSocket.onclose = function (e) {
-            console.error('Chat socket closed unexpectedly');
-            console.error('Close code:', e.code);
-            console.error('Close reason:', e.reason);
+            if (e.code !== 1000 && e.code !== 1001) {
+                console.error('Chat socket closed unexpectedly. Code:', e.code, 'Reason:', e.reason);
+            }
         };
+
         chatSocket.onerror = function (e) {
             console.error('WebSocket error:', e);
         };
@@ -141,6 +154,25 @@ Prompt Summary: Asked how to prevent notifications from showing for conversation
             }));
             messageInputDom.value = '';
         };
+
+        // Scroll to and highlight reported message if URL has hash
+        window.addEventListener('load', function () {
+            if (window.location.hash) {
+                const targetId = window.location.hash.substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({behavior: 'smooth', block: 'center'});
+
+                    targetElement.style.backgroundColor = '#fff3cd';
+                    targetElement.style.borderRadius = '8px';
+                    targetElement.style.transition = 'background-color 2s ease-in-out';
+
+                    setTimeout(() => {
+                        targetElement.style.backgroundColor = '';
+                    }, 3000);
+                }
+            }
+        });
     </script>
     {% include "core/includes/report_modal.html" %}
 {% endblock %}
