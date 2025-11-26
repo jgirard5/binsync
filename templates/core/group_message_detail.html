@@ -76,9 +76,9 @@ Prompt Summary: Requested assistance implementing scrolling to specific messages
                 "{{ participant.username }}": "{{ participant.get_display_name }}",
             {% endfor %}
         };
-
+const protocol = window.location.protocol === 'https' ? 'wss:' : 'ws:';
         const chatSocket = new WebSocket(
-            'ws://' + window.location.host + '/ws/chat/' + roomName + '/'
+            protocol + '//' + window.location.host + '/chat/' + roomName + '/'
         );
 
         chatSocket.onmessage = function (e) {

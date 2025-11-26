@@ -75,9 +75,11 @@ Prompt Summary: Requested assistance implementing scrolling to specific messages
         const otherUserProfileUrl = "/users/profile/" + otherUser + "/";
 
         console.log('Room name:', roomName);
-        console.log('WebSocket URL:', 'ws://' + window.location.host + '/ws/chat/' + roomName + '/');
+        // Create a protocol variable to switch between WS and WSS based on if a user is accessing from an https url or not
+        const protocol = window.location.protocol === 'https' ? 'wss:' : 'ws:';
+        console.log('WebSocket URL:', protocol + '//' + window.location.host + '/chat/' + roomName + '/');
         const chatSocket = new WebSocket(
-            'ws://' + window.location.host + '/ws/chat/' + roomName + '/'
+            protocol + '//' + window.location.host + '/chat/' + roomName + '/'
         );
 
         chatSocket.onmessage = function (e) {
