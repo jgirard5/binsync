@@ -76,7 +76,7 @@ Prompt Summary: Requested assistance implementing scrolling to specific messages
                 "{{ participant.username }}": "{{ participant.get_display_name }}",
             {% endfor %}
         };
-const protocol = window.location.protocol === 'https' ? 'wss:' : 'ws:';
+
         const chatSocket = new WebSocket(
             protocol + '//' + window.location.host + '/chat/' + roomName + '/'
         );
@@ -134,9 +134,9 @@ const protocol = window.location.protocol === 'https' ? 'wss:' : 'ws:';
         };
 
         chatSocket.onclose = function (e) {
-            console.error('Chat socket closed unexpectedly');
-            console.error('Close code:', e.code);
-            console.error('Close reason:', e.reason);
+            if (e.code !== 1000 && e.code !== 1001) {
+                console.error('Chat socket closed unexpectedly. Code:', e.code, 'Reason:', e.reason);
+            }
         };
 
         chatSocket.onerror = function (e) {
