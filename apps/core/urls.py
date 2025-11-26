@@ -54,9 +54,19 @@ urlpatterns = [
         name="resolve_report",
     ),
     path(
+        "admin-dashboard/report/<int:pk>/unresolve/",
+        views.unresolve_report,
+        name="unresolve_report",
+    ),
+    path(
         "admin-dashboard/report/<int:pk>/delete-content/",
         views.delete_reported_content,
         name="delete_reported_content",
+    ),
+    path(
+        "admin-dashboard/report/<int:pk>/restore-content/",
+        views.restore_reported_content,
+        name="restore_reported_content",
     ),
     path(
         "admin-dashboard/report/<int:pk>/suspend-user/",

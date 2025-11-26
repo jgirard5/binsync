@@ -236,5 +236,14 @@ DJANGO_ICONS = {
         "person-check": {"name": "hgi-stroke hgi-user-check-01"},
         "hand-thumbs-up": {"name": "hgi-stroke hgi-thumbs-up"},
         "arrow-left": {"name": "hgi-stroke hgi-arrow-left-01"},
+        "undo": {"name": "hgi-stroke hgi-undo"},
+        "eye": {"name": "hgi-stroke hgi-view"},
+        "eye-slash": {"name": "hgi-stroke hgi-view-off-slash"},
+        "reinstate-person": {"name": "hgi-stroke hgi-user-check-02"},
+        "suspend-person": {"name": "hgi-stroke hgi-user-minus-01"},
+        "more-horizontal-circle": {
+            "name": "hgi-stroke hgi-more-horizontal-circle-02"
+        },
+        "camera-off": {"name": "hgi-stroke hgi-camera-off-01"},
     },
 }

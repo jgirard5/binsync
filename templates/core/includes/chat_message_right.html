@@ -4,10 +4,19 @@ Description: Chat message component for current user's messages
 AI Use: Claude Code on 11/17/2025
 Prompt Summary: Asked for help creating stylized messages with profile pictures
 -->
+<!--
+Source / AI Citation
+Description: Added visual indicator for deleted messages
+AI Use: Claude Code on 11/17/2025
+Prompt Summary: Asked how to make hidden messages show for admin review
+-->
 {% load static %}
-<div class="d-flex justify-content-end mb-3">
+<div class="d-flex justify-content-end mb-3" id="message-{{ message.id }}">
     <div class="d-flex flex-column align-items-end" style="max-width: 70%;">
-        <div class="bg-primary text-white rounded p-2 mb-1">
+        <div class="bg-primary text-white rounded p-2 mb-1 {% if message.is_deleted %}border border-danger{% endif %}">
+            {% if message.is_deleted %}
+                <span class="badge bg-danger mb-1">Hidden</span>
+            {% endif %}
             {{ message.content }}
         </div>
         <small class="text-muted">{{ message.timestamp|date:"M d, H:i" }}</small>

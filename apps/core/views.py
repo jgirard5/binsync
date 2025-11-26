@@ -10,6 +10,12 @@
 # Prompt Summary: Asked how to sort conversations by most recent
 # message with preview and timestamp
 
+# Source / AI Citation
+# Description: Added soft deletion and
+# ability for admins to see soft deleted messages
+# AI Use: Claude Code on 11/17/2025
+# Prompt Summary: Asked how to only allow admins to see messages
+# that are soft deleted
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
@@ -76,7 +82,11 @@ def direct_message_detail(request, dm_id):
         return HttpResponseForbidden(
             "You are forbidden from accessing this direct message"
         )
-    messages = dm.messages.all().order_by("timestamp")
+    if request.user.has_perm("core.view_admin_dashboard"):
+        messages = dm.messages.all().order_by("timestamp")
+    else:
+        messages = dm.messages.filter(is_deleted=False).order_by("timestamp")
+
     return render(
         request,
         "core/direct_message_detail.html",
@@ -118,12 +128,17 @@ def group_message_list(request):
 @login_required
 def group_message_detail(request, group_id):
     group = get_object_or_404(GroupMessage, id=group_id)
-    # Check for participants status
     if request.user not in group.participants.all():
         return HttpResponseForbidden(
             "You are forbidden from accessing this group message"
         )
-    messages = group.messages.all().order_by("timestamp")
+    if request.user.has_perm("core.view_admin_dashboard"):
+        messages = group.messages.all().order_by("timestamp")
+    else:
+        messages = group.messages.filter(is_deleted=False).order_by(
+            "timestamp"
+        )
+
     return render(
         request,
         "core/group_message_detail.html",
@@ -254,16 +269,41 @@ def resolve_report(request, pk):
 
 @login_required
 @permission_required("core.view_admin_dashboard", raise_exception=True)
+def unresolve_report(request, pk):
+    report = get_object_or_404(Report, pk=pk)
+    report.resolved = False
+    report.save()
+    return redirect("admin_reports")
+
+
+@login_required
+@permission_required("core.view_admin_dashboard", raise_exception=True)
 def delete_reported_content(request, pk):
     report = get_object_or_404(Report, pk=pk)
     obj = report.content_object
 
-    # Delete the content safely
-    if obj:
-        obj.delete()
+    if obj and hasattr(obj, "is_deleted"):
+        obj.is_deleted = True
+        obj.save()
 
-    # Do NOT auto-resolve the report
-    Report.objects.filter(pk=pk).update(action_taken="Content deleted")
+        report.action_taken = "Content deleted"
+        report.save()
+
+    return redirect("admin_reports")
+
+
+@login_required
+@permission_required("core.view_admin_dashboard", raise_exception=True)
+def restore_reported_content(request, pk):
+    report = get_object_or_404(Report, pk=pk)
+    obj = report.content_object
+
+    if obj and hasattr(obj, "is_deleted"):
+        obj.is_deleted = False
+        obj.save()
+
+        report.action_taken = "Content restored"
+        report.save()
 
     return redirect("admin_reports")
 

@@ -4,7 +4,6 @@
 # Prompt Summary: Requested implementation of a comprehensive pickup listings
 # feature to replace the unused PickupRequest model from core app
 
-
 import os
 
 from django.conf import settings
@@ -61,6 +60,7 @@ class Pickup(models.Model):
     requested_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    is_deleted = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["-created_at"]
