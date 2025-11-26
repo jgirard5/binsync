@@ -232,5 +232,6 @@ DJANGO_ICONS = {
         "more-horizontal-circle": {
             "name": "hgi-stroke hgi-more-horizontal-circle-02"
         },
+        "camera-off": {"name": "hgi-stroke hgi-camera-off-01"},
     },
 }

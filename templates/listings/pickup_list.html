@@ -62,9 +62,10 @@ feature to replace the unused PickupRequest model from core app
                                 <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
                                      alt="{{ pickup.title }}" style="height: 200px; object-fit: cover;">
                             {% else %}
-                                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
-                                     style="height: 200px;">
-                                    <i class="bi bi-trash" style="font-size: 3rem; color: white;"></i>
+                                <div class="card-img-top d-flex align-items-center justify-content-center"
+                                     style="height: 200px; background-color: #e9ecef; border-bottom: 2px dashed #dee2e6;">
+                                    <span
+                                        style="font-size: 3rem; color: #6c757d;">{% load icons %}{% icon 'camera-off' %}</span>
                                 </div>
                             {% endif %}
                             <div class="card-body">
