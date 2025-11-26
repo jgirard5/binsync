@@ -21,6 +21,11 @@ from .views import (
 urlpatterns = [
     path("profile/", login_required(ProfileView.as_view()), name="profile"),
     path(
+        "profile/update/",
+        login_required(UpdateProfileView.as_view()),
+        name="users_update_profile",
+    ),
+    path(
         "profile/<str:username>/",
         login_required(PublicProfileView.as_view()),
         name="public_profile",
@@ -45,10 +50,5 @@ urlpatterns = [
         "delete-account/",
         delete_account,
         name="users_delete_account",
-    ),
-    path(
-        "profile/update/",
-        login_required(UpdateProfileView.as_view()),
-        name="users_update_profile",
     ),
 ]
