@@ -46,7 +46,7 @@ def home(request):
 @never_cache
 @login_required
 def direct_message_list(request):
-    latest_message_qs = Message.objects.filter(dm=OuterRef("pk")).order_by(
+    latest_message_qs = Message.objects.filter(direct_message=OuterRef("pk")).order_by(
         "-timestamp"
     )
 
@@ -117,7 +117,7 @@ def direct_message_detail(request, dm_id):
 @never_cache
 @login_required
 def group_message_list(request):
-    latest_message_qs = Message.objects.filter(group=OuterRef("pk")).order_by(
+    latest_message_qs = Message.objects.filter(group_message=OuterRef("pk")).order_by(
         "-timestamp"
     )
 
