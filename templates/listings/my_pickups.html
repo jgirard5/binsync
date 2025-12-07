@@ -23,6 +23,12 @@ feature to replace the unused PickupRequest model from core app
                     Assigned to Me <span class="badge bg-success">{{ assigned_pickups.count }}</span>
                 </button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="approval-tab" data-bs-toggle="tab" data-bs-target="#approval" type="button"
+                        role="tab">
+                    Requests to Approve <span class="badge bg-warning text-dark">{{ approval_requests.count }}</span>
+                </button>
+            </li>
         </ul>
         <div class="tab-content" id="myPickupsTabContent">
             <div class="tab-pane fade show active" id="posted" role="tabpanel">
@@ -133,6 +139,64 @@ feature to replace the unused PickupRequest model from core app
                     </div>
                 {% endif %}
             </div>
+
+            <div class="tab-pane fade" id="approval" role="tabpanel">
+            {% if approval_requests %}
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+                    {% for req in approval_requests %}
+                        {% with pickup=req.pickup %}
+                        <div class="col">
+                            <div class="card h-100">
+
+                                {% if pickup.images.first %}
+                                    <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
+                                        alt="{{ pickup.title }}" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+                                        style="height: 200px;">
+                                        <i class="bi bi-trash" style="font-size: 3rem; color: white;"></i>
+                                    </div>
+                                {% endif %}
+
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ pickup.title }}</h5>
+                                    <p class="card-text text-muted small">{{ pickup.description|truncatewords:10 }}</p>
+
+                                    <div class="mb-2">
+                                        <span class="badge bg-warning text-dark">Awaiting Approval</span>
+                                    </div>
+
+                                    <p class="small text-muted mb-2">
+                                        <i class="bi bi-person"></i> Requested by: {% user_profile_link req.requester %}
+                                    </p>
+
+                                    <div class="d-flex justify-content-between mt-3">
+                                        <form method="post" action="{% url 'pickup_request_approve' req.pk %}">
+                                            {% csrf_token %}
+                                            <button class="btn btn-success btn-sm">Approve</button>
+                                        </form>
+
+                                        <form method="post" action="{% url 'pickup_request_decline' req.pk %}">
+                                            {% csrf_token %}
+                                            <button class="btn btn-danger btn-sm">Decline</button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        {% endwith %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <h4>No pending requests</h4>
+                    <p>Pickups you posted will appear here when someone requests to pick them up.</p>
+                </div>
+            {% endif %}
+        </div>
+
         </div>
         <div class="mt-4">
             <a href="{% url 'pickup_list' %}" class="btn btn-outline-secondary">

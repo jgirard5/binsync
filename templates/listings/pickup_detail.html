@@ -3,7 +3,7 @@ Source / AI Citation
 Description: Pickup listing detail page
 AI Use: Claude Code on 11/03/2025
 Prompt Summary: Requested implementation of a comprehensive pickup listings
-feature to replace the unused PickupRequest model from core app
+feature to replace the unused PickupRequest model
 -->
 <!--
 Source / AI Citation
@@ -37,43 +37,52 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
 
     <div class="row">
         <div class="col-md-6">
-            {% if pickup.images.all %}
-                <div id="pickupCarousel" class="carousel slide" data-bs-ride="carousel">
-                    <div class="carousel-inner">
-                        {% if not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard%}
+            {% if show_images %}
+                {% if pickup.images.all %}
+                    <div id="pickupCarousel" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            {% if not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard%}
                         {% for image in pickup.images.all %}
-                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                                <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ pickup.title }}"
-                                     style="max-height: 500px; object-fit: contain;">
-                            </div>
-                        {% endfor %}
+                                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                    <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ pickup.title }}"
+                                         style="max-height: 500px; object-fit: contain;">
+                                </div>
+                            {% endfor %}
                         {% else %}
                         <div class="d-flex align-items-center justify-content-center"
                         style="height: 400px; background-color: #e9ecef; border: 2px dashed #dee2e6; border-radius: 0.375rem;">
                        <span style="font-size: 5rem; color: #6c757d;">{% icon 'camera-off' %}</span>
                    </div>
                         {% endif %}
+                        </div>
+                        {% if pickup.images.count > 1 and not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard %}
+                            <button class="carousel-control-prev" type="button" data-bs-target="#pickupCarousel"
+                                    data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#pickupCarousel"
+                                    data-bs-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
+                        {% endif %}
                     </div>
-                    {% if pickup.images.count > 1 and not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard %}
-                        <button class="carousel-control-prev" type="button" data-bs-target="#pickupCarousel"
-                                data-bs-slide="prev">
-                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Previous</span>
-                        </button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#pickupCarousel"
-                                data-bs-slide="next">
-                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Next</span>
-                        </button>
-                    {% endif %}
-                </div>
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center"
+                         style="height: 400px; background-color: #e9ecef; border: 2px dashed #dee2e6; border-radius: 0.375rem;">
+                        <span style="font-size: 5rem; color: #6c757d;">{% icon 'camera-off' %}</span>
+                    </div>
+                {% endif %}
             {% else %}
                 <div class="d-flex align-items-center justify-content-center"
                      style="height: 400px; background-color: #e9ecef; border: 2px dashed #dee2e6; border-radius: 0.375rem;">
-                    <span style="font-size: 5rem; color: #6c757d;">{% icon 'camera-off' %}</span>
+                    <span style="font-size: 5rem; color: #6c757d;">{% icon 'eye-slash' %}</span>
                 </div>
+                <p class="text-muted mt-2">Images are hidden until your request is approved.</p>
             {% endif %}
         </div>
+
         <div class="col-md-6">
             <h1>{{ pickup.title }}</h1>
 
@@ -98,28 +107,28 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
                         bin{{ pickup.size|pluralize }}</p>
                 </div>
             </div>
+
             <h5>Description</h5>
             <p>{{ pickup.description }}</p>
+
             <h5>Location</h5>
             <p>{% icon 'geo-alt' %} {{ pickup.address }}</p>
+
             <h5>Pickup Date</h5>
             <p>{% icon 'calendar' %} {{ pickup.requested_date }}</p>
+
             <h5>Posted By</h5>
             <p>{% icon 'person' %} {% user_profile_link pickup.posted_by %}</p>
+
             {% if pickup.assigned_to %}
                 <h5>Assigned To</h5>
                 <p>{% icon 'person-check' %} {% user_profile_link pickup.assigned_to %}</p>
             {% endif %}
+
             <hr>
+
             <div class="d-grid gap-2">
                 {% if user.is_authenticated %}
-                    {% if user.is_authenticated and pickup.posted_by != user %}
-                        <button class="btn btn-outline-danger w-100 mt-3"
-                                data-bs-toggle="modal"
-                                data-bs-target="#reportPickupModal">
-                            {% icon 'flag' %} Report Listing
-                        </button>
-                    {% endif %}
                     {% if pickup.posted_by == user %}
                         <a href="{% url 'pickup_update' pickup.pk %}" class="btn btn-warning">
                             {% icon 'pencil' %} Edit Listing
@@ -127,6 +136,7 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
                         <a href="{% url 'pickup_delete' pickup.pk %}" class="btn btn-danger">
                             {% icon 'trash' %} Delete Listing
                         </a>
+
                     {% elif pickup.assigned_to == user %}
                         <form method="post" action="{% url 'pickup_complete' pickup.pk %}">
                             {% csrf_token %}
@@ -134,17 +144,24 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
                                 {% icon 'check-circle' %} Mark as Completed
                             </button>
                         </form>
-                    {% elif pickup.status == 'available' %}
-                        <form method="post" action="{% url 'pickup_assign' pickup.pk %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-primary w-100">
-                                {% icon 'hand-thumbs-up' %} Assign to Me
+
+                    {% elif pickup.status == 'available' and pickup.posted_by != user %}
+                        {% if user_request %}
+                            <button class="btn btn-secondary w-100" disabled>
+                                {% icon 'hourglass-split' %} Request Pending
                             </button>
-                        </form>
+                        {% else %}
+                            <form method="post" action="{% url 'pickup_request_create' pickup.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary w-100">
+                                    {% icon 'hand-thumbs-up' %} Request Pickup
+                                </button>
+                            </form>
+                        {% endif %}
                     {% endif %}
                 {% else %}
                     <a href="{% url 'account_login' %}" class="btn btn-primary">
-                        Sign in to take this pickup
+                        Sign in to request this pickup
                     </a>
                 {% endif %}
             </div>
@@ -154,8 +171,10 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
                     {% icon 'arrow-left' %} Back to Listings
                 </a>
             </div>
+
         </div>
     </div>
+
     <div class="row mt-4">
     <div class="col-12">
     <div class="card">
@@ -171,7 +190,7 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
             </div>
         </div>
     </div>
-    <!-- Report Listing Modal -->
+
     <div class="modal fade" id="reportPickupModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -241,10 +260,10 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
     height: auto; /* don't stretch based on image height */
     width: 3rem; /* your current sizing */
     opacity: 1;}
-    
+
     #pickupCarousel {
     min-height: 500px; /* match your image max-height */
 }
     </style>
-    
+
 {% endblock %}
