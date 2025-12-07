@@ -69,11 +69,11 @@ Prompt Summary: Asked how to make chat automatically focus on the most recent me
     <script>
         const roomName = "{{ room_name }}";
         const currentUser = "{{ request.user.username }}";
-        const currentUserImage = "{% if request.user.profile.image %}{{ request.user.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}";
+        const currentUserImage = "{{ request.user.profile.get_image_url }}";
 
         const userImages = {
             {% for participant in group.participants.all %}
-                "{{ participant.username }}": "{% if participant.profile.image %}{{ participant.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}",
+                "{{ participant.username }}": "{{ participant.profile.get_image_url }}",
             {% endfor %}
         };
 

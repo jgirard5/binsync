@@ -74,9 +74,9 @@ Prompt Summary: Asked how to make chat automatically focus on the most recent me
     <script>
         const roomName = "{{ room_name }}";
         const currentUser = "{{ request.user.username }}";
-        const currentUserImage = "{% if request.user.profile.image %}{{ request.user.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}";
+        const currentUserImage = "{{ request.user.profile.get_image_url }}";
         const otherUser = "{% if dm.user1 == request.user %}{{ dm.user2.username }}{% else %}{{ dm.user1.username }}{% endif %}";
-        const otherUserImage = "{% if dm.user1 == request.user %}{% if dm.user2.profile.image %}{{ dm.user2.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}{% else %}{% if dm.user1.profile.image %}{{ dm.user1.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}{% endif %}";
+        const otherUserImage = "{% if dm.user1 == request.user %}{{ dm.user2.profile.get_image_url }}{% else %}{{ dm.user1.profile.get_image_url }}{% endif %}";
         const otherUserDisplayName = "{% if dm.user1 == request.user %}{{ dm.user2.get_display_name }}{% else %}{{ dm.user1.get_display_name }}{% endif %}";
         const otherUserProfileUrl = "/users/profile/" + otherUser + "/";
 

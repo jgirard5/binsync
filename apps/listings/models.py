@@ -116,13 +116,17 @@ class Pickup(models.Model):
         return False
 
     def user_can_see_images(self, user):
-        if not self.photo_hidden:
-            return True
-        if user == self.posted_by:
-            return True
-        if self.approved_user == user:
-            return True
-        return False
+        if not self.images.exists():
+            return False
+
+        if self.images_private:
+            return (
+                user == self.posted_by
+                or user == self.assigned_to
+                or user.has_perm("core.view_admin_dashboard")
+            )
+
+        return True
 
 
 class PickupImage(models.Model):
