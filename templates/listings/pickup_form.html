@@ -5,6 +5,12 @@ AI Use: Claude Code on 11/03/2025
 Prompt Summary: Requested implementation of a comprehensive pickup listings
 feature to replace the unused PickupRequest model from core app
 -->
+<!--
+Source / AI Citation
+Description: Pickup listing image visibility
+AI Use: Chat GPT Code on 12/03/2025
+Prompt Summary: Requested help adding photo privacy settings
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load widget_tweaks %}
 {% block content %}
@@ -77,6 +83,17 @@ feature to replace the unused PickupRequest model from core app
                         </div>
                         <div class="card-body">
                             <p class="text-muted small">Add up to 3 images to help show what needs to be picked up.</p>
+                            <div class="mb-3 form-check">
+                                {{ form.images_private }}
+                                <label
+                                    class="form-check-label"
+                                    for="{{ form.images_private.id_for_label }}">
+                                    Make images private (visible only to you and your assigned recycler)
+                                </label>
+                                {% if form.images_private.errors %}
+                                    <div class="text-danger small">{{ form.images_private.errors }}</div>
+                                {% endif %}
+                            </div>
                             {{ image_formset.management_form }}
                             {% for form in image_formset %}
                                 <div class="mb-3 p-3 border rounded image-form">
