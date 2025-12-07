@@ -41,19 +41,19 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
                 {% if pickup.images.all %}
                     <div id="pickupCarousel" class="carousel slide" data-bs-ride="carousel">
                         <div class="carousel-inner">
-                            {% if not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard%}
-                        {% for image in pickup.images.all %}
-                                <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                                    <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ pickup.title }}"
-                                         style="max-height: 500px; object-fit: contain;">
+                            {% if not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard %}
+                                {% for image in pickup.images.all %}
+                                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                        <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ pickup.title }}"
+                                             style="max-height: 500px; object-fit: contain;">
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="d-flex align-items-center justify-content-center"
+                                     style="height: 400px; background-color: #e9ecef; border: 2px dashed #dee2e6; border-radius: 0.375rem;">
+                                    <span style="font-size: 5rem; color: #6c757d;">{% icon 'camera-off' %}</span>
                                 </div>
-                            {% endfor %}
-                        {% else %}
-                        <div class="d-flex align-items-center justify-content-center"
-                        style="height: 400px; background-color: #e9ecef; border: 2px dashed #dee2e6; border-radius: 0.375rem;">
-                       <span style="font-size: 5rem; color: #6c757d;">{% icon 'camera-off' %}</span>
-                   </div>
-                        {% endif %}
+                            {% endif %}
                         </div>
                         {% if pickup.images.count > 1 and not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard %}
                             <button class="carousel-control-prev" type="button" data-bs-target="#pickupCarousel"
@@ -223,47 +223,49 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
         </div>
     </div>
     <style>
-/* Make the click area narrower so arrows don't feel so far out */
-#pickupCarousel .carousel-control-prev,
-#pickupCarousel .carousel-control-next {
-    width: 3rem; /* default is 15% of the carousel; this is more compact */
-}
+        /* Make the click area narrower so arrows don't feel so far out */
+        #pickupCarousel .carousel-control-prev,
+        #pickupCarousel .carousel-control-next {
+            width: 3rem; /* default is 15% of the carousel; this is more compact */
+        }
 
-/* Shared styling for both arrows */
-#pickupCarousel .carousel-control-prev-icon,
-#pickupCarousel .carousel-control-next-icon {
-    background-color: #ffffff;             /* white pill */
-    border-radius: 999px;                  /* fully rounded */
-    border: 1px solid #136c38;             /* brand green outline */
-    padding: 6px;                          /* smaller, lighter */
-    box-shadow: 0 2px 4px rgba(0, 0, 0, .08); /* subtle shadow */
-    background-size: 60% 60%;
-    background-repeat: no-repeat;
-    background-position: center;
-}
+        /* Shared styling for both arrows */
+        #pickupCarousel .carousel-control-prev-icon,
+        #pickupCarousel .carousel-control-next-icon {
+            background-color: #ffffff; /* white pill */
+            border-radius: 999px; /* fully rounded */
+            border: 1px solid #136c38; /* brand green outline */
+            padding: 6px; /* smaller, lighter */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .08); /* subtle shadow */
+            background-size: 60% 60%;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
 
-/* Left chevron in brand green */
-#pickupCarousel .carousel-control-prev-icon {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23136c38' stroke-width='2' d='M9.5 3L4.5 8L9.5 13'/%3E%3C/svg%3E");
-}
+        /* Left chevron in brand green */
+        #pickupCarousel .carousel-control-prev-icon {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23136c38' stroke-width='2' d='M9.5 3L4.5 8L9.5 13'/%3E%3C/svg%3E");
+        }
 
-/* Right chevron in brand green */
-#pickupCarousel .carousel-control-next-icon {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23136c38' stroke-width='2' d='M6.5 3L11.5 8L6.5 13'/%3E%3C/svg%3E");
-}
-/* Keep arrows vertically centered relative to carousel container, not image */
-#pickupCarousel .carousel-control-prev,
-#pickupCarousel .carousel-control-next {
-    top: 50%;
-    transform: translateY(-50%);
-    bottom: auto; /* override bootstrap */
-    height: auto; /* don't stretch based on image height */
-    width: 3rem; /* your current sizing */
-    opacity: 1;}
+        /* Right chevron in brand green */
+        #pickupCarousel .carousel-control-next-icon {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23136c38' stroke-width='2' d='M6.5 3L11.5 8L6.5 13'/%3E%3C/svg%3E");
+        }
 
-    #pickupCarousel {
-    min-height: 500px; /* match your image max-height */
-}
+        /* Keep arrows vertically centered relative to carousel container, not image */
+        #pickupCarousel .carousel-control-prev,
+        #pickupCarousel .carousel-control-next {
+            top: 50%;
+            transform: translateY(-50%);
+            bottom: auto; /* override bootstrap */
+            height: auto; /* don't stretch based on image height */
+            width: 3rem; /* your current sizing */
+            opacity: 1;
+        }
+
+        #pickupCarousel {
+            min-height: 500px; /* match your image max-height */
+        }
     </style>
 
 {% endblock %}

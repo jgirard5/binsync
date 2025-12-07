@@ -64,7 +64,7 @@ Prompt Summary: Requested help adding photo privacy settings
                 {% for pickup in pickups %}
                     <div class="col">
                         <div class="card h-100">
-                            {% if pickup.images.first and not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard%}
+                            {% if pickup.images.first and not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard %}
                                 <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
                                      alt="{{ pickup.title }}" style="height: 200px; object-fit: cover;">
                             {% else %}
