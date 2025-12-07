@@ -163,11 +163,11 @@ feature to replace the unused PickupRequest model from core app
                                             <span class="badge bg-warning text-dark">Awaiting Approval</span>
                                         </div>
                                         <div class="d-flex justify-content-between mt-3">
-                                            <form method="post" action="{% url 'approve_pickup' pickup.pk request.user.pk %}">
+                                            <form method="post" action="{% url 'pickup_request_approve' req.pk %}">
                                                 {% csrf_token %}
                                                 <button class="btn btn-success btn-sm">Approve</button>
                                             </form>
-                                            <form method="post" action="{% url 'decline_pickup' pickup.pk request.user.pk %}">
+                                            <form method="post" action="{% url 'pickup_request_decline' req.pk %}">
                                                 {% csrf_token %}
                                                 <button class="btn btn-danger btn-sm">Decline</button>
                                             </form>
