@@ -25,6 +25,12 @@ Description: Mobile navbar with profile header
 AI Use: Claude Code on 11/17/2025
 Prompt Summary: Asked for assistance restyling the navbar hamburger menu on small screens
 -->
+<!--
+Source / AI Citation
+Description: Django messages framework integration with toast notifications
+AI Use: Claude Code on 12/07/2025
+Prompt Summary: Added script to display Django messages as toasts site-wide
+-->
 {% load static %}
 <!doctype html>
 <html lang="en">
@@ -174,6 +180,16 @@ Prompt Summary: Asked for assistance restyling the navbar hamburger menu on smal
     </div>
 
     {% include "core/includes/toast_notification.html" %}
+
+    {% if messages %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                {% for message in messages %}
+                    showAlertToast('{{ message|escapejs }}', '{{ message.tags }}');
+                {% endfor %}
+            });
+        </script>
+    {% endif %}
 
     <footer class="border-top py-4 mt-5">
         <div class="container">
