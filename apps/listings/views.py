@@ -16,6 +16,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views import View
 from django.views.generic import (
     CreateView,
@@ -26,7 +27,7 @@ from django.views.generic import (
 )
 
 from .forms import PickupFilterForm, PickupForm, PickupImageFormSet
-from .models import Pickup
+from .models import Pickup, PickupRequest, PickupRequestStatus, PickupStatus
 
 
 class PickupListView(ListView):
@@ -93,6 +94,20 @@ class PickupDetailView(DetailView):
         return queryset.select_related(
             "posted_by", "assigned_to"
         ).prefetch_related("images")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        pickup = self.object
+        user = self.request.user
+        context["show_images"] = pickup.user_can_see_images(user)
+        if user.is_authenticated:
+            context["user_request"] = (
+                PickupRequest.objects.filter(pickup=pickup, requester=user)
+                .exclude(status=PickupRequestStatus.DECLINED)
+                .order_by("-created_at")
+                .first()
+            )
+        return context
 
 
 class PickupCreateView(LoginRequiredMixin, CreateView):
@@ -243,8 +258,99 @@ class MyPickupsView(LoginRequiredMixin, ListView):
             .order_by("-created_at")
         )
 
+        context["approval_requests"] = (
+            PickupRequest.objects.filter(
+                pickup__posted_by=self.request.user,
+                status=PickupRequestStatus.PENDING,
+            )
+            .select_related("pickup", "requester")
+            .order_by("-created_at")
+        )
+
         return context
 
     def get_queryset(self):
         # Return empty queryset as we're using context data
         return Pickup.objects.none()
+
+
+class RequestPickupView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        pickup = get_object_or_404(Pickup, pk=pk, is_deleted=False)
+
+        if pickup.posted_by == request.user:
+            messages.error(request, "You cannot request your own pickup.")
+            return redirect("pickup_detail", pk=pk)
+
+        if pickup.status != PickupStatus.AVAILABLE:
+            messages.error(
+                request, "This pickup is no longer available for requests."
+            )
+            return redirect("pickup_detail", pk=pk)
+
+        existing = PickupRequest.objects.filter(
+            pickup=pickup,
+            requester=request.user,
+            status__in=[
+                PickupRequestStatus.PENDING,
+                PickupRequestStatus.APPROVED,
+            ],
+        ).exists()
+
+        if existing:
+            messages.info(
+                request, "You already have a request for this pickup."
+            )
+            return redirect("pickup_detail", pk=pk)
+
+        PickupRequest.objects.create(
+            pickup=pickup,
+            requester=request.user,
+        )
+
+        messages.success(
+            request, "Your pickup request has been sent to the poster."
+        )
+        return redirect("pickup_detail", pk=pk)
+
+
+class PickupRequestApproveView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        pickup_request = get_object_or_404(
+            PickupRequest,
+            pk=pk,
+            pickup__posted_by=request.user,
+            status=PickupRequestStatus.PENDING,
+        )
+        pickup = pickup_request.pickup
+
+        pickup_request.status = PickupRequestStatus.APPROVED
+        pickup_request.approved_at = timezone.now()
+        pickup.assigned_to = pickup_request.requester
+        pickup.status = PickupStatus.ASSIGNED
+        pickup.approved_user = pickup_request.requester
+        pickup.save()
+        pickup_request.save()
+
+        PickupRequest.objects.filter(
+            pickup=pickup, status=PickupRequestStatus.PENDING
+        ).exclude(pk=pickup_request.pk).update(
+            status=PickupRequestStatus.DECLINED
+        )
+
+        messages.success(request, "Pickup request approved.")
+        return redirect("my_pickups")
+
+
+class PickupRequestDeclineView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        pickup_request = get_object_or_404(
+            PickupRequest,
+            pk=pk,
+            pickup__posted_by=request.user,
+            status=PickupRequestStatus.PENDING,
+        )
+        pickup_request.status = PickupRequestStatus.DECLINED
+        pickup_request.save()
+        messages.success(request, "Pickup request declined.")
+        return redirect("my_pickups")

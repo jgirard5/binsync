@@ -62,6 +62,15 @@ class Pickup(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     is_deleted = models.BooleanField(default=False)
 
+    photo_hidden = models.BooleanField(default=False)
+    approved_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="approved_pickups",
+    )
+
     class Meta:
         ordering = ["-created_at"]
         permissions = [
@@ -85,6 +94,7 @@ class Pickup(models.Model):
         if self.can_be_assigned_to(user):
             self.assigned_to = user
             self.status = PickupStatus.ASSIGNED
+            self.approved_user = user
             self.save()
             return True
         return False
@@ -93,6 +103,15 @@ class Pickup(models.Model):
         if self.assigned_to == user and self.status == PickupStatus.ASSIGNED:
             self.status = PickupStatus.COMPLETED
             self.save()
+            return True
+        return False
+
+    def user_can_see_images(self, user):
+        if not self.photo_hidden:
+            return True
+        if user == self.posted_by:
+            return True
+        if self.approved_user == user:
             return True
         return False
 
@@ -114,3 +133,30 @@ class PickupImage(models.Model):
 
     def __str__(self):
         return f"Image for {self.pickup.title}"
+
+
+class PickupRequestStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    APPROVED = "approved", "Approved"
+    DECLINED = "declined", "Declined"
+
+
+class PickupRequest(models.Model):
+    pickup = models.ForeignKey(
+        Pickup, on_delete=models.CASCADE, related_name="pickup_requests"
+    )
+    requester = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="pickup_requests",
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=PickupRequestStatus.choices,
+        default=PickupRequestStatus.PENDING,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Request by {self.requester} for {self.pickup} ({self.status})"
