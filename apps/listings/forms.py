@@ -3,7 +3,15 @@
 # AI Use: Claude Code on 11/03/2025
 # Prompt Summary: Requested implementation of a comprehensive pickup listings
 # feature to replace the unused PickupRequest model from core app
-
+# Source / AI Citation
+# Description: Adding privacy settings for listing images
+# AI Use: Claude Code on 12/03/2025
+# Prompt Summary: Requested help implementing privacy settings for images
+# Source / AI Citation
+# Description: Adding privacy settings for listing images
+# AI Use: Chat GPT Code on 12/04/2025
+# Prompt Summary: Asked how to make user able to add more than 1 more image
+# at a time
 from django import forms
 from django.forms import inlineformset_factory
 
@@ -20,6 +28,7 @@ class PickupForm(forms.ModelForm):
             "size",
             "price",
             "requested_date",
+            "images_private",
         ]
         widgets = {
             "title": forms.TextInput(
@@ -59,6 +68,9 @@ class PickupForm(forms.ModelForm):
                     "type": "date",
                 }
             ),
+            "images_private": forms.CheckboxInput(
+                attrs={"class": "form-check-input"}
+            ),
         }
 
     def clean_size(self):
@@ -92,7 +104,7 @@ PickupImageFormSet = inlineformset_factory(
     Pickup,
     PickupImage,
     form=PickupImageForm,
-    extra=1,  # Show 1 empty forms for new images
+    extra=3,
     max_num=3,  # Maximum 3 images per pickup
     can_delete=True,
 )

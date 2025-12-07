@@ -3,7 +3,10 @@
 # AI Use: Claude Code on 11/03/2025
 # Prompt Summary: Requested implementation of a comprehensive pickup listings
 # feature to replace the unused PickupRequest model from core app
-
+# Source / AI Citation
+# Description: Adding privacy settings for listing images
+# AI Use: Claude Code on 12/03/2025
+# Prompt Summary: Requested help implementing privacy settings for images
 import os
 
 from django.conf import settings
@@ -57,6 +60,12 @@ class Pickup(models.Model):
         choices=PickupStatus.choices,
         default=PickupStatus.AVAILABLE,
     )
+    images_private = models.BooleanField(
+        default=False,
+        help_text="If enabled, images are only "
+        "visible to you and the assigned recycler.",
+    )
+
     requested_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
