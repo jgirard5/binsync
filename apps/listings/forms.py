@@ -7,7 +7,11 @@
 # Description: Adding privacy settings for listing images
 # AI Use: Claude Code on 12/03/2025
 # Prompt Summary: Requested help implementing privacy settings for images
-
+# Source / AI Citation
+# Description: Adding privacy settings for listing images
+# AI Use: Chat GPT Code on 12/04/2025
+# Prompt Summary: Asked how to make user able to add more than 1 more image
+# at a time
 from django import forms
 from django.forms import inlineformset_factory
 
@@ -100,7 +104,7 @@ PickupImageFormSet = inlineformset_factory(
     Pickup,
     PickupImage,
     form=PickupImageForm,
-    extra=1,  # Show 1 empty forms for new images
+    extra=3,
     max_num=3,  # Maximum 3 images per pickup
     can_delete=True,
 )
