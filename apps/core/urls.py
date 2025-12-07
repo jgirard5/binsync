@@ -18,6 +18,7 @@ urlpatterns = [
         views.AdminDashboardView.as_view(),
         name="admin_dashboard",
     ),
+    path("messages/", views.unified_message_list, name="message_list"),
     path(
         "messages/dm/", views.direct_message_list, name="direct_message_list"
     ),

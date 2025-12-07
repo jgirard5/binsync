@@ -45,7 +45,7 @@ Prompt Summary: Requested assistance implementing scrolling to specific messages
         <p class="text-muted">{{ group.participants.count }} members</p>
 
         <div id="chat-messages" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto;">
-            {% for message in messages %}
+            {% for message in chat_messages %}
                 {% if message.sender == request.user %}
                     {% include "core/includes/chat_message_right.html" %}
                 {% else %}
