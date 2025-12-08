@@ -86,7 +86,7 @@ Prompt Summary: Asked for help creating a profile page others could view
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <h5 class="card-title mb-3">Connect</h5>
-                        <a href="{% url 'direct_message_list' %}" class="btn btn-primary w-100 mb-2">
+                        <a href="{% url 'create_direct_message' profile_user.id %}" class="btn btn-primary w-100 mb-2">
                             <span class="icon-size-small">{% icon 'chat' %}</span>
                             Send Message
                         </a>

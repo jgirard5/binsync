@@ -25,6 +25,12 @@ Description: Mobile navbar with profile header
 AI Use: Claude Code on 11/17/2025
 Prompt Summary: Asked for assistance restyling the navbar hamburger menu on small screens
 -->
+<!--
+Source / AI Citation
+Description: Django messages framework integration with toast notifications
+AI Use: Claude Code on 12/07/2025
+Prompt Summary: Added script to display Django messages as toasts site-wide
+-->
 {% load static %}
 <!doctype html>
 <html lang="en">
@@ -64,17 +70,10 @@ Prompt Summary: Asked for assistance restyling the navbar hamburger menu on smal
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <div class="mobile-profile-header d-lg-none">
                         <div class="d-flex align-items-center">
-                            {% if user.profile.image %}
-                                <img src="{{ user.profile.image.url }}"
-                                     alt="Profile"
-                                     class="rounded-circle me-3"
-                                     style="width: 48px; height: 48px; object-fit: cover;">
-                            {% else %}
-                                <img src="{% static 'images/default-avatar.png' %}"
-                                     alt="Profile"
-                                     class="rounded-circle me-3"
-                                     style="width: 48px; height: 48px; object-fit: cover;">
-                            {% endif %}
+                            <img src="{{ user.profile.get_image_url }}"
+                                 alt="Profile"
+                                 class="rounded-circle me-3"
+                                 style="width: 48px; height: 48px; object-fit: cover;">
                             <div>
                                 <div class="fw-semibold">{{ user.get_display_name }}</div>
                                 <small class="text-muted">@{{ user.username }}</small>
@@ -86,10 +85,7 @@ Prompt Summary: Asked for assistance restyling the navbar hamburger menu on smal
                             <a class="nav-link-custom" href="{% url 'pickup_list' %}">Listings</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link-custom" href="{% url 'direct_message_list' %}">Messages</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link-custom" href="{% url 'group_message_list' %}">Groups</a>
+                            <a class="nav-link-custom" href="{% url 'message_list' %}">Messages</a>
                         </li>
                         {% if perms.core.view_admin_dashboard %}
                             <li class="nav-item">
@@ -110,30 +106,17 @@ Prompt Summary: Asked for assistance restyling the navbar hamburger menu on smal
                         <li class="nav-item ms-lg-2 dropdown d-none d-lg-block">
                             <a class="dropdown-toggle profile-dropdown-toggle" href="#" role="button"
                                id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                {% if user.profile.image %}
-                                    <img src="{{ user.profile.image.url }}"
-                                         alt="Profile"
-                                         class="rounded-circle profile-pic-nav">
-                                {% else %}
-                                    <img src="{% static 'images/default-avatar.png' %}"
-                                         alt="Profile"
-                                         class="rounded-circle profile-pic-nav">
-                                {% endif %}
+                                <img src="{{ user.profile.get_image_url }}"
+                                     alt="Profile"
+                                     class="rounded-circle profile-pic-nav">
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
                                 <li class="dropdown-profile-header">
                                     <div class="d-flex align-items-center p-3">
-                                        {% if user.profile.image %}
-                                            <img src="{{ user.profile.image.url }}"
-                                                 alt="Profile"
-                                                 class="rounded-circle me-3"
-                                                 style="width: 48px; height: 48px; object-fit: cover;">
-                                        {% else %}
-                                            <img src="{% static 'images/default-avatar.png' %}"
-                                                 alt="Profile"
-                                                 class="rounded-circle me-3"
-                                                 style="width: 48px; height: 48px; object-fit: cover;">
-                                        {% endif %}
+                                        <img src="{{ user.profile.get_image_url }}"
+                                             alt="Profile"
+                                             class="rounded-circle me-3"
+                                             style="width: 48px; height: 48px; object-fit: cover;">
                                         <div>
                                             <div class="fw-semibold">{{ user.get_display_name }}</div>
                                             <small class="text-muted">@{{ user.username }}</small>
@@ -174,6 +157,16 @@ Prompt Summary: Asked for assistance restyling the navbar hamburger menu on smal
     </div>
 
     {% include "core/includes/toast_notification.html" %}
+
+    {% if messages %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                {% for message in messages %}
+                    showAlertToast('{{ message|escapejs }}', '{{ message.tags }}');
+                {% endfor %}
+            });
+        </script>
+    {% endif %}
 
     <footer class="border-top py-4 mt-5">
         <div class="container">

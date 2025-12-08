@@ -25,7 +25,7 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
 -->
 {% extends "allauth/layouts/base.html" %}
 {% load static %}
-{% load static icons %}
+{% load static icons pickup_tags %}
 {% load user_tags %}
 {% block content %}
     <div class="container py-4">
@@ -37,49 +37,44 @@ Prompt Summary: Requested help designing a more visible set of arrows for image 
 
     <div class="row">
         <div class="col-md-6">
-            {% if show_images %}
-                {% if pickup.images.all %}
-                    <div id="pickupCarousel" class="carousel slide" data-bs-ride="carousel">
-                        <div class="carousel-inner">
-                            {% if not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard %}
-                                {% for image in pickup.images.all %}
-                                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                                        <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ pickup.title }}"
-                                             style="max-height: 500px; object-fit: contain;">
-                                    </div>
-                                {% endfor %}
-                            {% else %}
-                                <div class="d-flex align-items-center justify-content-center"
-                                     style="height: 400px; background-color: #e9ecef; border: 2px dashed #dee2e6; border-radius: 0.375rem;">
-                                    <span style="font-size: 5rem; color: #6c757d;">{% icon 'camera-off' %}</span>
+            {% if pickup.images.all %}
+                <div id="pickupCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% can_see_pickup_images pickup request.user as can_view %}
+                        {% if can_view and pickup.images.first %}
+                            {% for image in pickup.images.all %}
+                                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                    <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ pickup.title }}"
+                                         style="max-height: 500px; object-fit: contain;">
                                 </div>
-                            {% endif %}
-                        </div>
-                        {% if pickup.images.count > 1 and not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard %}
-                            <button class="carousel-control-prev" type="button" data-bs-target="#pickupCarousel"
-                                    data-bs-slide="prev">
-                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Previous</span>
-                            </button>
-                            <button class="carousel-control-next" type="button" data-bs-target="#pickupCarousel"
-                                    data-bs-slide="next">
-                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Next</span>
-                            </button>
+                            {% endfor %}
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center"
+                                 style="height: 400px; background-color: #e9ecef; border: 2px dashed #dee2e6; border-radius: 0.375rem;">
+                                <span style="font-size: 5rem; color: #6c757d;">{% icon 'camera-off' %}</span>
+                            </div>
+                            <p class="text-muted mt-2">Images are hidden until your request is approved.</p>
                         {% endif %}
                     </div>
-                {% else %}
-                    <div class="d-flex align-items-center justify-content-center"
-                         style="height: 400px; background-color: #e9ecef; border: 2px dashed #dee2e6; border-radius: 0.375rem;">
-                        <span style="font-size: 5rem; color: #6c757d;">{% icon 'camera-off' %}</span>
-                    </div>
-                {% endif %}
+
+                    {% if pickup.images.count > 1 and can_view and pickup.images.first %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#pickupCarousel"
+                                data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#pickupCarousel"
+                                data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    {% endif %}
+                </div>
             {% else %}
                 <div class="d-flex align-items-center justify-content-center"
                      style="height: 400px; background-color: #e9ecef; border: 2px dashed #dee2e6; border-radius: 0.375rem;">
-                    <span style="font-size: 5rem; color: #6c757d;">{% icon 'eye-slash' %}</span>
+                    <span style="font-size: 5rem; color: #6c757d;">{% icon 'camera-off' %}</span>
                 </div>
-                <p class="text-muted mt-2">Images are hidden until your request is approved.</p>
             {% endif %}
         </div>
 

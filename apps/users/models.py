@@ -78,5 +78,10 @@ class Profile(models.Model):
             self.welcome_seen_at = timezone.now()
             self.save(update_fields=["welcome_seen", "welcome_seen_at"])
 
+    def get_image_url(self):
+        if self.image and hasattr(self.image, "url"):
+            return self.image.url
+        return "/static/images/default-avatar.png"
+
     def __str__(self):
         return f"Profile for {self.user}"

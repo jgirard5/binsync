@@ -12,7 +12,7 @@ AI Use: Chat GPT Code on 12/03/2025
 Prompt Summary: Requested help adding photo privacy settings
 -->
 {% extends "allauth/layouts/base.html" %}
-{% load static %}
+{% load static pickup_tags %}
 {% block content %}
     <div class="container py-4">
         <div class="row mb-4">
@@ -64,7 +64,8 @@ Prompt Summary: Requested help adding photo privacy settings
                 {% for pickup in pickups %}
                     <div class="col">
                         <div class="card h-100">
-                            {% if pickup.images.first and not pickup.images_private or request.user == pickup.posted_by or request.user == pickup.assigned_to or perms.core.view_admin_dashboard %}
+                            {% can_see_pickup_images pickup request.user as can_view %}
+                            {% if can_view and pickup.images.first %}
                                 <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
                                      alt="{{ pickup.title }}" style="height: 200px; object-fit: cover;">
                             {% else %}
