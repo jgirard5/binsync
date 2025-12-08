@@ -118,7 +118,7 @@ def unified_message_list(request):
         key=lambda x: (
             x["last_message_time"]
             if x["last_message_time"]
-            else x.get("dm") or x.get("group").created_at
+            else (x.get("dm") or x.get("group")).created_at
         ),
         reverse=True,
     )
