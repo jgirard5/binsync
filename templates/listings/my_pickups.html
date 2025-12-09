@@ -32,164 +32,19 @@ feature to replace the unused PickupRequest model from core app
         </ul>
         <div class="tab-content" id="myPickupsTabContent">
             <div class="tab-pane fade show active" id="posted" role="tabpanel">
-                {% if posted_pickups %}
-                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-                        {% for pickup in posted_pickups %}
-                            <div class="col">
-                                <div class="card h-100">
-                                    {% if pickup.images.first %}
-                                        <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
-                                             alt="{{ pickup.title }}" style="height: 200px; object-fit: cover;">
-                                    {% else %}
-                                        <div
-                                            class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
-                                            style="height: 200px;">
-                                            <i class="bi bi-trash" style="font-size: 3rem; color: white;"></i>
-                                        </div>
-                                    {% endif %}
-                                    <div class="card-body">
-                                        <h5 class="card-title">{{ pickup.title }}</h5>
-                                        <p class="card-text text-muted small">{{ pickup.description|truncatewords:10 }}</p>
-                                        <div class="mb-2">
-                                        <span class="badge
-                                            {% if pickup.status == 'available' %}bg-success
-                                            {% elif pickup.status == 'assigned' %}bg-warning text-dark
-                                            {% elif pickup.status == 'completed' %}bg-secondary
-                                            {% else %}bg-danger{% endif %}">
-                                            {{ pickup.get_status_display }}
-                                        </span>
-                                        </div>
-                                        {% if pickup.assigned_to %}
-                                            <p class="small text-muted mb-2">
-                                                <i class="bi bi-person-check"></i> Assigned
-                                                to: {% user_profile_link pickup.assigned_to %}
-                                            </p>
-                                        {% endif %}
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <strong>${{ pickup.price }}</strong>
-                                            </div>
-                                            <a href="{% url 'pickup_detail' pickup.pk %}"
-                                               class="btn btn-sm btn-outline-primary">View</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="alert alert-info">
-                        <h4>No posted pickups</h4>
-                        <p>You haven't posted any pickup listings yet.</p>
-                        <a href="{% url 'pickup_create' %}" class="btn btn-primary">Create Your First Pickup</a>
-                    </div>
-                {% endif %}
+                {% include "listings/includes/pickup_list_grid.html" with pickups=posted_pickups show_assigned_to=True button_text="View" empty_title="No posted pickups" empty_message="You haven't posted any pickup listings yet." empty_action_url="pickup_create" empty_action_text="Create Your First Pickup" %}
             </div>
             <div class="tab-pane fade" id="assigned" role="tabpanel">
-                {% if assigned_pickups %}
-                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-                        {% for pickup in assigned_pickups %}
-                            <div class="col">
-                                <div class="card h-100">
-                                    {% if pickup.images.first %}
-                                        <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
-                                             alt="{{ pickup.title }}" style="height: 200px; object-fit: cover;">
-                                    {% else %}
-                                        <div
-                                            class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
-                                            style="height: 200px;">
-                                            <i class="bi bi-trash" style="font-size: 3rem; color: white;"></i>
-                                        </div>
-                                    {% endif %}
-                                    <div class="card-body">
-                                        <h5 class="card-title">{{ pickup.title }}</h5>
-                                        <p class="card-text text-muted small">{{ pickup.description|truncatewords:10 }}</p>
-                                        <div class="mb-2">
-                                        <span class="badge
-                                            {% if pickup.status == 'available' %}bg-success
-                                            {% elif pickup.status == 'assigned' %}bg-warning text-dark
-                                            {% elif pickup.status == 'completed' %}bg-secondary
-                                            {% else %}bg-danger{% endif %}">
-                                            {{ pickup.get_status_display }}
-                                        </span>
-                                        </div>
-                                        <p class="small text-muted mb-2">
-                                            <i class="bi bi-person"></i> Posted
-                                            by: {% user_profile_link pickup.posted_by %}
-                                        </p>
-                                        <p class="small text-muted mb-2">
-                                            <i class="bi bi-geo-alt"></i> {{ pickup.address|truncatewords:3 }}
-                                        </p>
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <strong>${{ pickup.price }}</strong>
-                                            </div>
-                                            <a href="{% url 'pickup_detail' pickup.pk %}"
-                                               class="btn btn-sm btn-outline-primary">View</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="alert alert-info">
-                        <h4>No assigned pickups</h4>
-                        <p>You haven't been assigned to any pickups yet.</p>
-                        <a href="{% url 'pickup_list' %}" class="btn btn-primary">Browse Available Pickups</a>
-                    </div>
-                {% endif %}
+                {% include "listings/includes/pickup_list_grid.html" with pickups=assigned_pickups show_posted_by=True button_text="View" empty_title="No assigned pickups" empty_message="You haven't been assigned to any pickups yet." empty_action_url="pickup_list" empty_action_text="Browse Available Pickups" %}
             </div>
 
             <div class="tab-pane fade" id="approval" role="tabpanel">
                 {% if approval_requests %}
                     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-
-                        {% for req in approval_requests %}
-                            {% with pickup=req.pickup %}
-                                <div class="col">
-                                    <div class="card h-100">
-
-                                        {% if pickup.images.first %}
-                                            <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
-                                                 alt="{{ pickup.title }}" style="height: 200px; object-fit: cover;">
-                                        {% else %}
-                                            <div
-                                                class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
-                                                style="height: 200px;">
-                                                <i class="bi bi-trash" style="font-size: 3rem; color: white;"></i>
-                                            </div>
-                                        {% endif %}
-
-                                        <div class="card-body">
-                                            <h5 class="card-title">{{ pickup.title }}</h5>
-                                            <p class="card-text text-muted small">{{ pickup.description|truncatewords:10 }}</p>
-
-                                            <div class="mb-2">
-                                                <span class="badge bg-warning text-dark">Awaiting Approval</span>
-                                            </div>
-
-                                            <p class="small text-muted mb-2">
-                                                <i class="bi bi-person"></i> Requested
-                                                by: {% user_profile_link req.requester %}
-                                            </p>
-
-                                            <div class="d-flex justify-content-between mt-3">
-                                                <form method="post" action="{% url 'pickup_request_approve' req.pk %}">
-                                                    {% csrf_token %}
-                                                    <button class="btn btn-success btn-sm">Approve</button>
-                                                </form>
-
-                                                <form method="post" action="{% url 'pickup_request_decline' req.pk %}">
-                                                    {% csrf_token %}
-                                                    <button class="btn btn-danger btn-sm">Decline</button>
-                                                </form>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            {% endwith %}
+                        {% for approval_req in approval_requests %}
+                            <div class="col">
+                                {% include "listings/includes/pickup_card.html" with pickup=approval_req.pickup pickup_request=approval_req approval_mode=True show_requester=True %}
+                            </div>
                         {% endfor %}
                     </div>
                 {% else %}
@@ -203,7 +58,7 @@ feature to replace the unused PickupRequest model from core app
         </div>
         <div class="mt-4">
             <a href="{% url 'pickup_list' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to All Listings
+                {% load icons %}<span class="align-middle">{% icon 'arrow-left' %}</span> Back to All Listings
             </a>
         </div>
     </div>
