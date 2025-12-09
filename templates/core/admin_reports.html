@@ -147,8 +147,10 @@ Edittng reported content.
                                                 </li>
                                                 {% if report.content_type.model == "pickup" and report.content_object %}
                                                     <li>
-                                                    <a class="dropdown-item" href="{% url 'pickup_moderate' report.content_object.id %}?report={{ report.id }}"> {% icon 'pencil' %} Moderate Listing </a>
-                                                 </li>
+                                                        <a class="dropdown-item"
+                                                           href="{% url 'pickup_moderate' report.content_object.id %}?report={{ report.id }}"> {% icon 'pencil' %}
+                                                            Moderate Listing </a>
+                                                    </li>
                                                 {% endif %}
                                                 {% if report.content_object.is_deleted %}
                                                     <li>
