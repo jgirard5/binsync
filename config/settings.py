@@ -246,5 +246,6 @@ DJANGO_ICONS = {
         },
         "camera-off": {"name": "hgi-stroke hgi-camera-off-01"},
         "logout": {"name": "hgi-stroke hgi-logout-square-01"},
+        "clock": {"name": "hgi-stroke hgi-clock-01"},
     },
 }

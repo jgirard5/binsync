@@ -80,10 +80,10 @@ and the My Pickups list
         {% endif %}
     </div>
     <div class="card-footer text-muted small">
-        <span class="align-middle">{% icon 'geo-alt' %}</span> {{ pickup.address|truncatewords:3 }}
+        <span class="align-middle">{% icon 'geo-alt' %} {{ pickup.address|truncatewords:3 }}</span>
         <br>
-        <span class="align-middle">{% icon 'calendar' %}</span> Pickup: {{ pickup.requested_date }}
+        <span class="align-middle fw-semibold">{% icon 'calendar' %} Pickup: {{ pickup.requested_date }}</span>
         <br>
-        <span class="align-middle">{% icon 'clock' %}</span> Posted: {{ pickup.created_at|date:"m/d/Y" }}
+        <span class="align-middle">{% icon 'clock' %} Posted: {{ pickup.created_at|date }}</span>
     </div>
 </div>
