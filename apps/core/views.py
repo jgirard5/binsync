@@ -188,13 +188,13 @@ def direct_message_list(request):
 @login_required
 def direct_message_detail(request, dm_id):
     dm = get_object_or_404(DirectMessage, id=dm_id)
-    # Prevents a user from accessing a message they aren't a part of
-    if request.user not in [dm.user1, dm.user2]:
+
+    if request.user.has_perm("core.view_admin_dashboard"):
+        chat_messages = dm.messages.all().order_by("timestamp")
+    elif request.user not in [dm.user1, dm.user2]:
         return HttpResponseForbidden(
             "You are forbidden from accessing this direct message"
         )
-    if request.user.has_perm("core.view_admin_dashboard"):
-        chat_messages = dm.messages.all().order_by("timestamp")
     else:
         chat_messages = dm.messages.filter(is_deleted=False).order_by(
             "timestamp"
@@ -257,12 +257,13 @@ def group_message_list(request):
 @login_required
 def group_message_detail(request, group_id):
     group = get_object_or_404(GroupMessage, id=group_id)
-    if request.user not in group.participants.all():
+
+    if request.user.has_perm("core.view_admin_dashboard"):
+        chat_messages = group.messages.all().order_by("timestamp")
+    elif request.user not in group.participants.all():
         return HttpResponseForbidden(
             "You are forbidden from accessing this group message"
         )
-    if request.user.has_perm("core.view_admin_dashboard"):
-        chat_messages = group.messages.all().order_by("timestamp")
     else:
         chat_messages = group.messages.filter(is_deleted=False).order_by(
             "timestamp"
