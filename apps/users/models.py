@@ -79,8 +79,20 @@ class Profile(models.Model):
         blank=True,
         help_text="When the real name was first set and locked",
     )
-    pickups_posted_count = models.PositiveIntegerField(default=0)
-    pickups_completed_count = models.PositiveIntegerField(default=0)
+
+    def get_pickups_posted_count(self):
+        """Get the count of pickups posted by this user"""
+        from apps.listings.models import Pickup
+
+        return Pickup.objects.filter(posted_by=self.user).count()
+
+    def get_pickups_completed_count(self):
+        """Get the count of pickups completed by this user"""
+        from apps.listings.models import Pickup, PickupStatus
+
+        return Pickup.objects.filter(
+            assigned_to=self.user, status=PickupStatus.COMPLETED
+        ).count()
 
     def mark_welcome_seen(self):
         if not self.welcome_seen:

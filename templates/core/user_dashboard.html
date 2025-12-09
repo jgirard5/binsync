@@ -44,7 +44,7 @@ Prompt Summary: asked for help to add a lifetime pickups/ listing counter to the
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
                                 <p class="text-muted mb-1 small">Pickups Posted</p>
-                                <h2 class="mb-0 fw-bold text-primary">{{ request.user.profile.pickups_posted_count }}</h2>
+                                <h2 class="mb-0 fw-bold text-primary">{{ request.user.profile.get_pickups_posted_count }}</h2>
                             </div>
                             <div class="icon-box icon-box-primary">
                                 <span class="text-primary icon-size-large">
@@ -61,7 +61,7 @@ Prompt Summary: asked for help to add a lifetime pickups/ listing counter to the
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
                                 <p class="text-muted mb-1 small">Pickups Completed</p>
-                                <h2 class="mb-0 fw-bold text-success">{{ request.user.profile.pickups_completed_count }}</h2>
+                                <h2 class="mb-0 fw-bold text-success">{{ request.user.profile.get_pickups_completed_count }}</h2>
                             </div>
                         </div>
                     </div>
@@ -90,7 +90,8 @@ Prompt Summary: asked for help to add a lifetime pickups/ listing counter to the
             </div>
         </div>
 
-        {% if request.user.profile.pickups_completed_count == 0 and request.user.profile.pickups_posted_count == 0 %}
+        {% with pickups_completed=request.user.profile.get_pickups_completed_count pickups_posted=request.user.profile.get_pickups_posted_count %}
+        {% if pickups_completed == 0 and pickups_posted == 0 %}
         <div class="alert alert-light border">
             <div class="d-flex align-items-center">
                 <span class="me-3 flex-shrink-0 text-primary icon-size-medium">
@@ -102,18 +103,19 @@ Prompt Summary: asked for help to add a lifetime pickups/ listing counter to the
                 </div>
             </div>
         </div>
-        {% elif request.user.profile.pickups_completed_count >= 5 %}
+        {% elif pickups_completed >= 5 %}
         <div class="alert alert-success border-success">
             <div class="d-flex align-items-center">
                 <span class="me-3 flex-shrink-0 text-success icon-size-medium">
                     {% icon 'award' %}
                 </span>
                 <div>
-                    <strong>Amazing work!</strong> You've completed {{ request.user.profile.pickups_completed_count }} pickups. Keep up the great environmental impact!
+                    <strong>Amazing work!</strong> You've completed {{ pickups_completed }} pickups. Keep up the great environmental impact!
                 </div>
             </div>
         </div>
         {% endif %}
+        {% endwith %}
     </div>
     {% include "core/includes/welcome_modal.html" %}
 {% endblock %}
