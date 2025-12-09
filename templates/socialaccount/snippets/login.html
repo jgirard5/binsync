@@ -11,13 +11,8 @@ Prompt Summary: I asked to create a styled snippet to override the default snipp
 {% load allauth socialaccount %}
 {% get_providers as socialaccount_providers %}
 {% if socialaccount_providers %}
-    <div class="mt-4">
-        <div class="d-flex align-items-center my-4">
-            <hr class="flex-grow-1">
-            <span class="mx-2 text-muted">OR</span>
-            <hr class="flex-grow-1">
-        </div>
-        <div class="d-flex flex-column gap-2">
+    <div class="my-4">
+        <div class="d-flex flex-column gap-2 mb-4">
             {% for provider in socialaccount_providers %}
                 <a
                     class="btn btn-light border d-flex align-items-center justify-content-center py-2"
@@ -33,6 +28,11 @@ Prompt Summary: I asked to create a styled snippet to override the default snipp
                 </a>
             {% endfor %}
 
+        </div>
+        <div class="d-flex align-items-center">
+            <hr class="flex-grow-1">
+            <span class="mx-2 text-muted">OR</span>
+            <hr class="flex-grow-1">
         </div>
     </div>
 {% endif %}

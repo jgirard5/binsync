@@ -10,6 +10,9 @@ Prompt Summary: Based on the entrance layout, helped me create a basic login pag
 {% load allauth widget_tweaks account %}
 {% block content %}
     <h1 class="h3 mb-3">Sign in</h1>
+    {% if SOCIALACCOUNT_ENABLED %}
+        {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+    {% endif %}
     {% if form %}
         <form method="post" action="{% url 'account_login' %}" novalidate>
             {% csrf_token %}
@@ -36,9 +39,6 @@ Prompt Summary: Based on the entrance layout, helped me create a basic login pag
             </div>
             <button class="btn btn-primary w-100" type="submit">Sign In</button>
         </form>
-    {% endif %}
-    {% if SOCIALACCOUNT_ENABLED %}
-        {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
     {% endif %}
 {% endblock %}
 
