@@ -10,6 +10,12 @@
 # Prompt Summary: Requested implementation of
 # a reporting system to work for listings and messages
 
+# Source / AI Citation
+# Description: Added moderation option for reported listings
+# Adding a moderation banner, moderation mode, reports option
+# AI Use: CHAT GPT Code on 12/8/2025
+# Prompt Summary: Asked how to make a moderation system for
+# Edittng reported content.
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -103,6 +109,7 @@ class Report(models.Model):
 
     resolved = models.BooleanField(default=False)
     action_taken = models.CharField(max_length=255, blank=True)
+    moderated = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Report on {self.content_type} #{self.object_id}"

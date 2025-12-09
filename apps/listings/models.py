@@ -7,6 +7,12 @@
 # Description: Adding privacy settings for listing images
 # AI Use: Claude Code on 12/03/2025
 # Prompt Summary: Requested help implementing privacy settings for images
+# Source / AI Citation
+# Description: Added moderation option for reported listings
+# Adding a moderation banner, moderation mode, reports option
+# AI Use: CHAT GPT Code on 12/8/2025
+# Prompt Summary: Asked how to make a moderation system for
+# Edittng reported content.
 import os
 
 from django.conf import settings
@@ -65,7 +71,7 @@ class Pickup(models.Model):
         help_text="If enabled, images are only "
         "visible to you and the assigned recycler.",
     )
-
+    moderated = models.BooleanField(default=False)
     requested_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -98,6 +104,9 @@ class Pickup(models.Model):
 
     def can_be_assigned_to(self, user):
         return self.status == PickupStatus.AVAILABLE and self.posted_by != user
+
+    def can_be_moderated_by(self, user):
+        return self.has_perm("core.view_admin_dashboard")
 
     def assign_to_user(self, user):
         if self.can_be_assigned_to(user):
