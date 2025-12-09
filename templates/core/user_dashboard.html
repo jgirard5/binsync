@@ -18,6 +18,14 @@ Description: User dashboard redesign
 AI Use: Claude Code on 11/04/2025
 Prompt Summary: Redesigned dashboard with card layout for better UX/UI
 -->
+
+<!--
+Source / AI Citation
+Description: track user listings and
+AI Use: Claude on 12/8/2025
+Prompt Summary: asked for help to add a lifetime pickups/ listing counter to the dashboard
+-->
+
 {% extends "allauth/layouts/base.html" %}
 {% load static icons %}
 {% block head_title %}Dashboard{% endblock %}
@@ -26,6 +34,39 @@ Prompt Summary: Redesigned dashboard with card layout for better UX/UI
         <div class="mb-4">
             <h1 class="h2 mb-1">Welcome back, {{ request.user.get_display_name }}!</h1>
             <p class="text-muted">What would you like to do today?</p>
+        </div>
+
+        {# Stats Cards #}
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <p class="text-muted mb-1 small">Pickups Posted</p>
+                                <h2 class="mb-0 fw-bold text-primary">{{ request.user.profile.pickups_posted_count }}</h2>
+                            </div>
+                            <div class="icon-box icon-box-primary">
+                                <span class="text-primary icon-size-large">
+                                    {% icon 'plus-circle' %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <p class="text-muted mb-1 small">Pickups Completed</p>
+                                <h2 class="mb-0 fw-bold text-success">{{ request.user.profile.pickups_completed_count }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="row g-3 mb-4">
@@ -49,6 +90,7 @@ Prompt Summary: Redesigned dashboard with card layout for better UX/UI
             </div>
         </div>
 
+        {% if request.user.profile.pickups_completed_count == 0 and request.user.profile.pickups_posted_count == 0 %}
         <div class="alert alert-light border">
             <div class="d-flex align-items-center">
                 <span class="me-3 flex-shrink-0 text-primary icon-size-medium">
@@ -60,6 +102,18 @@ Prompt Summary: Redesigned dashboard with card layout for better UX/UI
                 </div>
             </div>
         </div>
+        {% elif request.user.profile.pickups_completed_count >= 5 %}
+        <div class="alert alert-success border-success">
+            <div class="d-flex align-items-center">
+                <span class="me-3 flex-shrink-0 text-success icon-size-medium">
+                    {% icon 'award' %}
+                </span>
+                <div>
+                    <strong>Amazing work!</strong> You've completed {{ request.user.profile.pickups_completed_count }} pickups. Keep up the great environmental impact!
+                </div>
+            </div>
+        </div>
+        {% endif %}
     </div>
     {% include "core/includes/welcome_modal.html" %}
 {% endblock %}
