@@ -6,6 +6,7 @@ Prompt Summary: Requested implementation of a comprehensive pickup listings
 feature to replace the unused PickupRequest model from core app
 -->
 {% extends "allauth/layouts/base.html" %}
+{% load icons %}
 {% block content %}
     <div class="container py-4">
         <div class="row justify-content-center">
@@ -27,7 +28,7 @@ feature to replace the unused PickupRequest model from core app
                                     Cancel
                                 </a>
                                 <button type="submit" class="btn btn-danger">
-                                    <i class="bi bi-trash"></i> Yes, Delete
+                                    <span class="align-middle">{% icon 'trash' %}</span> Yes, Delete
                                 </button>
                             </div>
                         </form>

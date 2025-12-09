@@ -31,7 +31,7 @@ Description: Django messages framework integration with toast notifications
 AI Use: Claude Code on 12/07/2025
 Prompt Summary: Added script to display Django messages as toasts site-wide
 -->
-{% load static %}
+{% load static icons %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -95,12 +95,12 @@ Prompt Summary: Added script to display Django messages as toasts site-wide
                         {% endif %}
                         <li class="nav-item d-lg-none">
                             <a class="nav-link-custom" href="{% url 'profile' %}">
-                                <i class="hgi-stroke hgi-user me-2"></i>Manage Account
+                                <span class="align-middle me-2">{% icon 'person' %}</span>Manage Account
                             </a>
                         </li>
                         <li class="nav-item d-lg-none">
                             <a class="nav-link-custom text-danger" href="{% url 'account_logout' %}">
-                                <i class="hgi-stroke hgi-logout-03 me-2"></i>Sign Out
+                                <span class="align-middle me-2">{% icon 'logout' %}</span>Sign Out
                             </a>
                         </li>
                         <li class="nav-item ms-lg-2 dropdown d-none d-lg-block">
@@ -127,13 +127,13 @@ Prompt Summary: Added script to display Django messages as toasts site-wide
                                     <hr class="dropdown-divider my-0">
                                 </li>
                                 <li><a class="dropdown-item" href="{% url 'profile' %}">
-                                    <i class="hgi-stroke hgi-user me-2"></i>Manage Account
+                                    <span class="align-middle me-2">{% icon 'person' %}</span>Manage Account
                                 </a></li>
                                 <li>
                                     <hr class="dropdown-divider">
                                 </li>
                                 <li><a class="dropdown-item text-danger" href="{% url 'account_logout' %}">
-                                    <i class="hgi-stroke hgi-logout-03 me-2"></i>Sign Out
+                                    <span class="align-middle me-2">{% icon 'logout' %}</span>Sign Out
                                 </a></li>
                             </ul>
                         </li>

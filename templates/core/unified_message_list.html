@@ -5,17 +5,17 @@ AI Use: Claude Code on 12/07/2025
 Prompt Summary: Asked for help combining DMs and group chats into a single list
 -->
 {% extends "allauth/layouts/base.html" %}
-{% load static humanize %}
+{% load static humanize icons %}
 {% block content %}
     <div class="container mt-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h1>Messages</h1>
             <div class="d-flex gap-2">
                 <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newMessageModal">
-                    <i class="hgi-stroke hgi-message-01 me-2"></i>New Message
+                    <span class="align-middle me-2">{% icon 'chat' %}</span>New Message
                 </a>
                 <a href="{% url 'create_group_message' %}" class="btn btn-outline-primary">
-                    <i class="hgi-stroke hgi-user-group me-2"></i>New Group
+                    <span class="align-middle me-2">{% icon 'people' %}</span>New Group
                 </a>
             </div>
         </div>
@@ -103,7 +103,7 @@ Prompt Summary: Asked for help combining DMs and group chats into a single list
             </div>
         {% else %}
             <div class="text-center py-5">
-                <i class="hgi-stroke hgi-message-01" style="font-size: 64px; color: #dee2e6;"></i>
+                <span style="font-size: 64px; color: #dee2e6;">{% icon 'chat' %}</span>
                 <p class="mt-3 text-muted">No messages yet. Start a conversation!</p>
             </div>
         {% endif %}
