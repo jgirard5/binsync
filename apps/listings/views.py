@@ -23,17 +23,11 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import View
-from django.views.generic import (
-    CreateView,
-    DeleteView,
-    DetailView,
-    ListView,
-    UpdateView,
-)
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import PickupFilterForm, PickupForm, PickupImageFormSet
 from .models import Pickup, PickupRequest, PickupRequestStatus, PickupStatus
@@ -212,19 +206,45 @@ class PickupModerateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return redirect("pickup_detail", pk=self.object.pk)
 
 
-class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
-    model = Pickup
-    template_name = "listings/pickup_confirm_delete.html"
-    success_url = reverse_lazy("pickup_list")
+class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
 
     def test_func(self):
         """Used to check whether a user can delete a given pickup"""
-        pickup = self.get_object()
+        pickup = get_object_or_404(Pickup, pk=self.kwargs["pk"])
         return pickup.can_be_edited_by(self.request.user)
 
-    def delete(self, request, *args, **kwargs):
+    def get(self, request, pk):
+        """Display confirmation page"""
+        pickup = get_object_or_404(Pickup, pk=pk)
+
+        # Check permission
+        if not pickup.can_be_edited_by(request.user):
+            messages.error(
+                request, "You don't have permission to delete this pickup."
+            )
+            return redirect("pickup_detail", pk=pk)
+
+        return render(
+            request, "listings/pickup_confirm_delete.html", {"pickup": pickup}
+        )
+
+    def post(self, request, pk):
+        """Perform soft delete"""
+        pickup = get_object_or_404(Pickup, pk=pk)
+
+        # Check permission
+        if not pickup.can_be_edited_by(request.user):
+            messages.error(
+                request, "You don't have permission to delete this pickup."
+            )
+            return redirect("pickup_detail", pk=pk)
+
+        # Soft delete
+        pickup.is_deleted = True
+        pickup.save()
+
         messages.success(request, "Pickup listing deleted successfully!")
-        return super().delete(request, *args, **kwargs)
+        return redirect("pickup_list")
 
 
 class AssignPickupView(LoginRequiredMixin, View):
