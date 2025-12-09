@@ -49,11 +49,17 @@ Prompt Summary: Asked how to make chat automatically focus on the most recent me
         </div>
 
         <h1>
-            Direct Message with
             {% if dm.user1 == request.user %}
+                Direct Message with
                 {% user_profile_link dm.user2 %}
+            {% elif dm.user2 == request.user %}
+                Direct Message with
+                {% user_profile_link dm.user1 %}
             {% else %}
                 {% user_profile_link dm.user1 %}
+                and
+                {% user_profile_link dm.user2 %}'s
+                Direct Messages
             {% endif %}
         </h1>
 
