@@ -11,6 +11,15 @@
 # Prompt Summary: Asked how to only allow admins to see pickup requests
 # that are soft deleted
 
+
+# Source / AI Citation
+# Description: Added moderation option for reported listings
+# Adding a moderation banner, moderation mode, reports option
+# AI Use: CHAT GPT Code on 12/8/2025
+# Prompt Summary: Asked how to make a moderation system for
+# Edittng reported content.
+
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
@@ -178,6 +187,29 @@ class PickupUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
     def get_success_url(self):
         return reverse_lazy("pickup_detail", kwargs={"pk": self.object.pk})
+
+
+class PickupModerateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    model = Pickup
+    form_class = PickupForm
+    template_name = "listings/pickup_form.html"
+
+    def test_func(self):
+        return self.request.user.has_perm("core.view_admin_dashboard")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["is_moderation"] = True
+        context["report_id"] = self.request.GET.get("report")
+        return context
+
+    def form_valid(self, form):
+        self.object = form.save(commit=False)
+        self.object.moderated = True
+        self.object.save()
+
+        messages.success(self.request, "Moderated content")
+        return redirect("pickup_detail", pk=self.object.pk)
 
 
 class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
