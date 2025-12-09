@@ -39,7 +39,7 @@ from .forms import PickupFilterForm, PickupForm, PickupImageFormSet
 from .models import Pickup, PickupRequest, PickupRequestStatus, PickupStatus
 
 
-class PickupListView(ListView):
+class PickupListView(LoginRequiredMixin, ListView):
     model = Pickup
     template_name = "listings/pickup_list.html"
     context_object_name = "pickups"
@@ -87,7 +87,7 @@ class PickupListView(ListView):
         return context
 
 
-class PickupDetailView(DetailView):
+class PickupDetailView(LoginRequiredMixin, DetailView):
     model = Pickup
     template_name = "listings/pickup_detail.html"
     context_object_name = "pickup"
