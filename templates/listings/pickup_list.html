@@ -5,8 +5,14 @@ AI Use: Claude Code on 11/03/2025
 Prompt Summary: Requested implementation of a comprehensive pickup listings
 feature to replace the unused PickupRequest model from core app
 -->
+<!--
+Source / AI Citation
+Description: Pickup listing image visibility
+AI Use: Chat GPT Code on 12/03/2025
+Prompt Summary: Requested help adding photo privacy settings
+-->
 {% extends "allauth/layouts/base.html" %}
-{% load static %}
+{% load static pickup_tags %}
 {% block content %}
     <div class="container py-4">
         <div class="row mb-4">
@@ -58,7 +64,8 @@ feature to replace the unused PickupRequest model from core app
                 {% for pickup in pickups %}
                     <div class="col">
                         <div class="card h-100">
-                            {% if pickup.images.first %}
+                            {% can_see_pickup_images pickup request.user as can_view %}
+                            {% if can_view and pickup.images.first %}
                                 <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
                                      alt="{{ pickup.title }}" style="height: 200px; object-fit: cover;">
                             {% else %}

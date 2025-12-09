@@ -17,6 +17,12 @@
 # Prompt Summary: Asked how to only allow admins to see messages
 # that are soft deleted
 
+# Source / AI Citation
+# Description: Unified message list combining DMs and group chats
+# AI Use: Claude Code on 12/07/2025
+# Prompt Summary: Asked for help combining DMs and group chats
+# into a single list
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import (
@@ -24,9 +30,10 @@ from django.contrib.auth.mixins import (
     PermissionRequiredMixin,
 )
 from django.contrib.contenttypes.models import ContentType
-from django.db import models
+from django.db.models import OuterRef, Q, Subquery
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 
 from apps.listings.models import Pickup
@@ -42,31 +49,129 @@ def home(request):
     return render(request, "core/home.html")
 
 
+@never_cache
+@login_required
+def unified_message_list(request):
+    latest_dm_message_qs = Message.objects.filter(
+        direct_message=OuterRef("pk")
+    ).order_by("-timestamp")
+
+    dms = DirectMessage.objects.filter(
+        Q(user1=request.user) | Q(user2=request.user)
+    ).annotate(
+        last_message=Subquery(latest_dm_message_qs.values("content")[:1]),
+        last_message_time=Subquery(
+            latest_dm_message_qs.values("timestamp")[:1]
+        ),
+        last_message_sender_id=Subquery(
+            latest_dm_message_qs.values("sender_id")[:1]
+        ),
+    )
+
+    latest_group_message_qs = Message.objects.filter(
+        group_message=OuterRef("pk")
+    ).order_by("-timestamp")
+
+    groups = GroupMessage.objects.filter(participants=request.user).annotate(
+        last_message=Subquery(latest_group_message_qs.values("content")[:1]),
+        last_message_time=Subquery(
+            latest_group_message_qs.values("timestamp")[:1]
+        ),
+        last_message_sender_id=Subquery(
+            latest_group_message_qs.values("sender_id")[:1]
+        ),
+    )
+
+    conversation_list = []
+
+    for dm in dms:
+        conversation_list.append(
+            {
+                "type": "dm",
+                "dm": dm,
+                "last_message": dm.last_message,
+                "last_message_time": dm.last_message_time,
+                "last_message_sender": (
+                    User.objects.get(id=dm.last_message_sender_id)
+                    if dm.last_message_sender_id
+                    else None
+                ),
+            }
+        )
+
+    for group in groups:
+        conversation_list.append(
+            {
+                "type": "group",
+                "group": group,
+                "last_message": group.last_message,
+                "last_message_time": group.last_message_time,
+                "last_message_sender": (
+                    User.objects.get(id=group.last_message_sender_id)
+                    if group.last_message_sender_id
+                    else None
+                ),
+            }
+        )
+
+    conversation_list.sort(
+        key=lambda x: (
+            x["last_message_time"]
+            if x["last_message_time"]
+            else (x.get("dm") or x.get("group")).created_at
+        ),
+        reverse=True,
+    )
+
+    all_users = User.objects.exclude(id=request.user.id)
+
+    return render(
+        request,
+        "core/unified_message_list.html",
+        {"conversations": conversation_list, "all_users": all_users},
+    )
+
+
+@never_cache
 @login_required
 def direct_message_list(request):
-    direct_messages = (
+    latest_message_qs = Message.objects.filter(
+        direct_message=OuterRef("pk")
+    ).order_by("-timestamp")
+
+    dms = (
         DirectMessage.objects.filter(
-            models.Q(user1=request.user) | models.Q(user2=request.user)
+            Q(user1=request.user) | Q(user2=request.user)
         )
-        .annotate(last_message_time=models.Max("messages__timestamp"))
-        .order_by(models.F("last_message_time").desc(nulls_last=True))
+        .annotate(
+            last_message=Subquery(latest_message_qs.values("content")[:1]),
+            last_message_time=Subquery(
+                latest_message_qs.values("timestamp")[:1]
+            ),
+            last_message_sender_id=Subquery(
+                latest_message_qs.values("sender_id")[:1]
+            ),
+        )
+        .order_by("-last_message_time")
     )
 
     dm_list = []
-    for dm in direct_messages:
-        last_msg = dm.messages.order_by("-timestamp").first()
+    for dm in dms:
         dm_list.append(
             {
                 "dm": dm,
-                "last_message": last_msg.content if last_msg else None,
-                "last_message_time": (
-                    last_msg.timestamp if last_msg else dm.created_at
+                "last_message": dm.last_message,
+                "last_message_time": dm.last_message_time,
+                "last_message_sender": (
+                    User.objects.get(id=dm.last_message_sender_id)
+                    if dm.last_message_sender_id
+                    else None
                 ),
-                "last_message_sender": last_msg.sender if last_msg else None,
             }
         )
 
     all_users = User.objects.exclude(id=request.user.id)
+
     return render(
         request,
         "core/direct_message_list.html",
@@ -83,38 +188,56 @@ def direct_message_detail(request, dm_id):
             "You are forbidden from accessing this direct message"
         )
     if request.user.has_perm("core.view_admin_dashboard"):
-        messages = dm.messages.all().order_by("timestamp")
+        chat_messages = dm.messages.all().order_by("timestamp")
     else:
-        messages = dm.messages.filter(is_deleted=False).order_by("timestamp")
+        chat_messages = dm.messages.filter(is_deleted=False).order_by(
+            "timestamp"
+        )
 
     return render(
         request,
         "core/direct_message_detail.html",
         {
             "dm": dm,
-            "messages": messages,
+            "chat_messages": chat_messages,
             "room_name": f"dm_{dm_id}",
         },
     )
 
 
+@never_cache
 @login_required
 def group_message_list(request):
-    group_messages = request.user.group_messages.annotate(
-        last_message_time=models.Max("messages__timestamp")
-    ).order_by(models.F("last_message_time").desc(nulls_last=True))
+    latest_message_qs = Message.objects.filter(
+        group_message=OuterRef("pk")
+    ).order_by("-timestamp")
+
+    groups = (
+        GroupMessage.objects.filter(participants=request.user)
+        .annotate(
+            last_message=Subquery(latest_message_qs.values("content")[:1]),
+            last_message_time=Subquery(
+                latest_message_qs.values("timestamp")[:1]
+            ),
+            last_message_sender_id=Subquery(
+                latest_message_qs.values("sender_id")[:1]
+            ),
+        )
+        .order_by("-last_message_time")
+    )
 
     group_list = []
-    for group in group_messages:
-        last_msg = group.messages.order_by("-timestamp").first()
+    for group in groups:
         group_list.append(
             {
                 "group": group,
-                "last_message": last_msg.content if last_msg else None,
-                "last_message_time": (
-                    last_msg.timestamp if last_msg else group.created_at
+                "last_message": group.last_message,
+                "last_message_time": group.last_message_time,
+                "last_message_sender": (
+                    User.objects.get(id=group.last_message_sender_id)
+                    if group.last_message_sender_id
+                    else None
                 ),
-                "last_message_sender": last_msg.sender if last_msg else None,
             }
         )
 
@@ -133,9 +256,9 @@ def group_message_detail(request, group_id):
             "You are forbidden from accessing this group message"
         )
     if request.user.has_perm("core.view_admin_dashboard"):
-        messages = group.messages.all().order_by("timestamp")
+        chat_messages = group.messages.all().order_by("timestamp")
     else:
-        messages = group.messages.filter(is_deleted=False).order_by(
+        chat_messages = group.messages.filter(is_deleted=False).order_by(
             "timestamp"
         )
 
@@ -144,7 +267,7 @@ def group_message_detail(request, group_id):
         "core/group_message_detail.html",
         {
             "group": group,
-            "messages": messages,
+            "chat_messages": chat_messages,
             "room_name": f"group_{group_id}",
         },
     )
@@ -162,8 +285,8 @@ def create_direct_message(request, user_id):
     two users or not
     """
     existing_dm = DirectMessage.objects.filter(
-        models.Q(user1=request.user, user2=other_user)
-        | models.Q(user1=other_user, user2=request.user)
+        Q(user1=request.user, user2=other_user)
+        | Q(user1=other_user, user2=request.user)
     ).first()
     if existing_dm:
         return redirect("direct_message_detail", dm_id=existing_dm.id)

@@ -27,4 +27,19 @@ urlpatterns = [
         name="pickup_complete",
     ),
     path("my-pickups/", views.MyPickupsView.as_view(), name="my_pickups"),
+    path(
+        "pickups/<int:pk>/request/",
+        views.RequestPickupView.as_view(),
+        name="pickup_request_create",
+    ),
+    path(
+        "pickup-requests/<int:pk>/approve/",
+        views.PickupRequestApproveView.as_view(),
+        name="pickup_request_approve",
+    ),
+    path(
+        "pickup-requests/<int:pk>/decline/",
+        views.PickupRequestDeclineView.as_view(),
+        name="pickup_request_decline",
+    ),
 ]

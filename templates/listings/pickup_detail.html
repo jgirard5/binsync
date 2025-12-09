@@ -3,7 +3,7 @@ Source / AI Citation
 Description: Pickup listing detail page
 AI Use: Claude Code on 11/03/2025
 Prompt Summary: Requested implementation of a comprehensive pickup listings
-feature to replace the unused PickupRequest model from core app
+feature to replace the unused PickupRequest model
 -->
 <!--
 Source / AI Citation
@@ -11,9 +11,21 @@ Description: Report System for Content
 AI Use: CHATGPT Code on 11/13/2025
 Prompt Summary: Requested implementation of a reporting system to work for listings and messages
 -->
+<!--
+Source / AI Citation
+Description: Pickup listing image visibility
+AI Use: Chat GPT Code on 12/03/2025
+Prompt Summary: Requested help adding photo privacy settings
+-->
+<!--
+Source / AI Citation
+Description: Image Carousel Arrow Change
+AI Use: Chat GPT Code on 12/04/2025
+Prompt Summary: Requested help designing a more visible set of arrows for image carousel
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static %}
-{% load static icons %}
+{% load static icons pickup_tags %}
 {% load user_tags %}
 {% block content %}
     <div class="container py-4">
@@ -28,14 +40,24 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
             {% if pickup.images.all %}
                 <div id="pickupCarousel" class="carousel slide" data-bs-ride="carousel">
                     <div class="carousel-inner">
-                        {% for image in pickup.images.all %}
-                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                                <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ pickup.title }}"
-                                     style="max-height: 500px; object-fit: contain;">
+                        {% can_see_pickup_images pickup request.user as can_view %}
+                        {% if can_view and pickup.images.first %}
+                            {% for image in pickup.images.all %}
+                                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                    <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ pickup.title }}"
+                                         style="max-height: 500px; object-fit: contain;">
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center"
+                                 style="height: 400px; background-color: #e9ecef; border: 2px dashed #dee2e6; border-radius: 0.375rem;">
+                                <span style="font-size: 5rem; color: #6c757d;">{% icon 'camera-off' %}</span>
                             </div>
-                        {% endfor %}
+                            <p class="text-muted mt-2">Images are hidden until your request is approved.</p>
+                        {% endif %}
                     </div>
-                    {% if pickup.images.count > 1 %}
+
+                    {% if pickup.images.count > 1 and can_view and pickup.images.first %}
                         <button class="carousel-control-prev" type="button" data-bs-target="#pickupCarousel"
                                 data-bs-slide="prev">
                             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
@@ -55,6 +77,7 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
                 </div>
             {% endif %}
         </div>
+
         <div class="col-md-6">
             <h1>{{ pickup.title }}</h1>
 
@@ -79,28 +102,28 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
                         bin{{ pickup.size|pluralize }}</p>
                 </div>
             </div>
+
             <h5>Description</h5>
             <p>{{ pickup.description }}</p>
+
             <h5>Location</h5>
             <p>{% icon 'geo-alt' %} {{ pickup.address }}</p>
+
             <h5>Pickup Date</h5>
             <p>{% icon 'calendar' %} {{ pickup.requested_date }}</p>
+
             <h5>Posted By</h5>
             <p>{% icon 'person' %} {% user_profile_link pickup.posted_by %}</p>
+
             {% if pickup.assigned_to %}
                 <h5>Assigned To</h5>
                 <p>{% icon 'person-check' %} {% user_profile_link pickup.assigned_to %}</p>
             {% endif %}
+
             <hr>
+
             <div class="d-grid gap-2">
                 {% if user.is_authenticated %}
-                    {% if user.is_authenticated and pickup.posted_by != user %}
-                        <button class="btn btn-outline-danger w-100 mt-3"
-                                data-bs-toggle="modal"
-                                data-bs-target="#reportPickupModal">
-                            {% icon 'flag' %} Report Listing
-                        </button>
-                    {% endif %}
                     {% if pickup.posted_by == user %}
                         <a href="{% url 'pickup_update' pickup.pk %}" class="btn btn-warning">
                             {% icon 'pencil' %} Edit Listing
@@ -108,6 +131,7 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
                         <a href="{% url 'pickup_delete' pickup.pk %}" class="btn btn-danger">
                             {% icon 'trash' %} Delete Listing
                         </a>
+
                     {% elif pickup.assigned_to == user %}
                         <form method="post" action="{% url 'pickup_complete' pickup.pk %}">
                             {% csrf_token %}
@@ -115,17 +139,24 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
                                 {% icon 'check-circle' %} Mark as Completed
                             </button>
                         </form>
-                    {% elif pickup.status == 'available' %}
-                        <form method="post" action="{% url 'pickup_assign' pickup.pk %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-primary w-100">
-                                {% icon 'hand-thumbs-up' %} Assign to Me
+
+                    {% elif pickup.status == 'available' and pickup.posted_by != user %}
+                        {% if user_request %}
+                            <button class="btn btn-secondary w-100" disabled>
+                                {% icon 'hourglass-split' %} Request Pending
                             </button>
-                        </form>
+                        {% else %}
+                            <form method="post" action="{% url 'pickup_request_create' pickup.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary w-100">
+                                    {% icon 'hand-thumbs-up' %} Request Pickup
+                                </button>
+                            </form>
+                        {% endif %}
                     {% endif %}
                 {% else %}
                     <a href="{% url 'account_login' %}" class="btn btn-primary">
-                        Sign in to take this pickup
+                        Sign in to request this pickup
                     </a>
                 {% endif %}
             </div>
@@ -135,8 +166,10 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
                     {% icon 'arrow-left' %} Back to Listings
                 </a>
             </div>
+
         </div>
     </div>
+
     <div class="row mt-4">
     <div class="col-12">
     <div class="card">
@@ -152,7 +185,7 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
             </div>
         </div>
     </div>
-    <!-- Report Listing Modal -->
+
     <div class="modal fade" id="reportPickupModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -184,5 +217,50 @@ Prompt Summary: Requested implementation of a reporting system to work for listi
             </div>
         </div>
     </div>
+    <style>
+        /* Make the click area narrower so arrows don't feel so far out */
+        #pickupCarousel .carousel-control-prev,
+        #pickupCarousel .carousel-control-next {
+            width: 3rem; /* default is 15% of the carousel; this is more compact */
+        }
+
+        /* Shared styling for both arrows */
+        #pickupCarousel .carousel-control-prev-icon,
+        #pickupCarousel .carousel-control-next-icon {
+            background-color: #ffffff; /* white pill */
+            border-radius: 999px; /* fully rounded */
+            border: 1px solid #136c38; /* brand green outline */
+            padding: 6px; /* smaller, lighter */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, .08); /* subtle shadow */
+            background-size: 60% 60%;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        /* Left chevron in brand green */
+        #pickupCarousel .carousel-control-prev-icon {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23136c38' stroke-width='2' d='M9.5 3L4.5 8L9.5 13'/%3E%3C/svg%3E");
+        }
+
+        /* Right chevron in brand green */
+        #pickupCarousel .carousel-control-next-icon {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23136c38' stroke-width='2' d='M6.5 3L11.5 8L6.5 13'/%3E%3C/svg%3E");
+        }
+
+        /* Keep arrows vertically centered relative to carousel container, not image */
+        #pickupCarousel .carousel-control-prev,
+        #pickupCarousel .carousel-control-next {
+            top: 50%;
+            transform: translateY(-50%);
+            bottom: auto; /* override bootstrap */
+            height: auto; /* don't stretch based on image height */
+            width: 3rem; /* your current sizing */
+            opacity: 1;
+        }
+
+        #pickupCarousel {
+            min-height: 500px; /* match your image max-height */
+        }
+    </style>
 
 {% endblock %}

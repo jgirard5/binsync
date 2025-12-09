@@ -73,15 +73,6 @@ Prompt Summary: Used the template from Allauth with ChatGPT to make the styling 
         </aside>
         <main class="col-sm-8 col-md-9 col-lg-10">
             <div id="content" class="container py-4">
-                {% if messages %}
-                    <div class="pb-2">
-                        {% for message in messages %}
-                            {% element alert level=message.tags %}
-                                {% slot message %}{{ message }}{% endslot %}
-                            {% endelement %}
-                        {% endfor %}
-                    </div>
-                {% endif %}
                 {% block content %}{% endblock %}
             </div>
         </main>

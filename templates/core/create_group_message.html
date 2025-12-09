@@ -8,43 +8,44 @@ Prompt Summary: I requested a template to create a group chat, in which users co
 {% load static %}
 
 {% block content %}
-<div class="container mt-4">
-    <h1>Create Group Chat</h1>
-    
-    <form method="post" class="mt-3">
-        {% csrf_token %}
-        
-        <div class="mb-3">
-            <label for="name" class="form-label">Group Name</label>
-            <input type="text" class="form-control" id="name" name="name" required>
-        </div>
-        
-        <div class="mb-3">
-            <label class="form-label">Select Participants</label>
-            <div class="border rounded p-3" style="max-height: 400px; overflow-y: auto;">
-                {% for user in users %}
-                    <label class="d-flex align-items-center p-2 rounded" for="user{{ user.id }}" style="cursor: pointer;">
-                        <input class="form-check-input me-3"
-                               type="checkbox"
-                               name="participants"
-                               value="{{ user.id }}"
-                               id="user{{ user.id }}"
-                               style="flex-shrink: 0; margin-top: 0;">
-                        <div class="me-3" style="flex-shrink: 0;">
-                            {% include "core/includes/user_profile_image.html" with user=user clickable=False size=40 %}
-                        </div>
-                        <div>
-                            <div class="fw-bold">{{ user.get_display_name }}</div>
-                            <small class="text-muted">@{{ user.username }}</small>
-                        </div>
-                    </label>
-                {% endfor %}
+    <div class="container mt-4">
+        <h1>Create Group Chat</h1>
+
+        <form method="post" class="mt-3">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Group Name</label>
+                <input type="text" class="form-control" id="name" name="name" required>
             </div>
-            <small class="text-muted d-block mt-2">Select one or more participants for the group</small>
-        </div>
-        
-        <button type="submit" class="btn btn-primary">Create Group Chat</button>
-        <a href="{% url 'group_message_list' %}" class="btn btn-secondary">Cancel</a>
-    </form>
-</div>
+
+            <div class="mb-3">
+                <label class="form-label">Select Participants</label>
+                <div class="border rounded p-3" style="max-height: 400px; overflow-y: auto;">
+                    {% for user in users %}
+                        <label class="d-flex align-items-center p-2 rounded" for="user{{ user.id }}"
+                               style="cursor: pointer;">
+                            <input class="form-check-input me-3"
+                                   type="checkbox"
+                                   name="participants"
+                                   value="{{ user.id }}"
+                                   id="user{{ user.id }}"
+                                   style="flex-shrink: 0; margin-top: 0;">
+                            <div class="me-3" style="flex-shrink: 0;">
+                                {% include "core/includes/user_profile_image.html" with user=user clickable=False size=40 %}
+                            </div>
+                            <div>
+                                <div class="fw-bold">{{ user.get_display_name }}</div>
+                                <small class="text-muted">@{{ user.username }}</small>
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+                <small class="text-muted d-block mt-2">Select one or more participants for the group</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create Group Chat</button>
+            <a href="{% url 'message_list' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
 {% endblock %}

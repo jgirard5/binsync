@@ -1,8 +1,10 @@
 <!--
 Source / AI Citation
-Description: Toast notification component for message alerts
+Description: Toast notification component for message alerts and Django messages
 AI Use: Claude Code on 11/17/2025
 Prompt Summary: Requested help creating toast popups to replace alert dialogs for message notifications
+AI Use: Claude Code on 12/07/2025
+Prompt Summary: Added showAlertToast function to display Django messages framework alerts as toasts
 -->
 {% load static %}
 <div id="toast-container" class="toast-container"></div>
@@ -46,6 +48,55 @@ Prompt Summary: Requested help creating toast popups to replace alert dialogs fo
             if (!e.target.classList.contains('toast-close')) {
                 window.location.href = chatUrl;
             }
+        });
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.classList.add('hiding');
+            setTimeout(() => toast.remove(), 300);
+        }, 5000);
+    }
+
+    function showAlertToast(message, level) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification alert-toast';
+
+        const iconMap = {
+            'success': 'hgi-checkmark-circle-02',
+            'error': 'hgi-alert-circle',
+            'warning': 'hgi-alert-02',
+            'info': 'hgi-information-circle',
+            'debug': 'hgi-bug-01'
+        };
+
+        const colorMap = {
+            'success': '#198754',
+            'error': '#dc3545',
+            'warning': '#ffc107',
+            'info': '#0dcaf0',
+            'debug': '#6c757d'
+        };
+
+        const messageLevel = level || 'info';
+        const icon = iconMap[messageLevel] || iconMap['info'];
+        const color = colorMap[messageLevel] || colorMap['info'];
+
+        toast.innerHTML = `
+            <i class="hgi-stroke ${icon} toast-alert-icon" style="color: ${color};"></i>
+            <div class="toast-content">
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close">&times;</button>
+        `;
+
+        const closeButton = toast.querySelector('.toast-close');
+        closeButton.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toast.classList.add('hiding');
+            setTimeout(() => toast.remove(), 300);
         });
 
         container.appendChild(toast);
@@ -145,5 +196,20 @@ Prompt Summary: Requested help creating toast popups to replace alert dialogs fo
 
     .toast-close:hover {
         color: #333;
+    }
+
+    .toast-alert-icon {
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .alert-toast .toast-content {
+        display: flex;
+        align-items: center;
+    }
+
+    .alert-toast .toast-message {
+        color: #333;
+        font-size: 14px;
     }
 </style>

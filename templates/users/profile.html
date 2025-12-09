@@ -68,7 +68,9 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
                             <input type="text" class="form-control" name="nickname" id="nickname"
                                    value="{{ user_obj.profile.nickname|default:'' }}"
                                    placeholder="Optional display name">
-                            <div class="form-text">If set, this will be displayed instead of your real name throughout the site.</div>
+                            <div class="form-text">If set, this will be displayed instead of your real name throughout
+                                the site.
+                            </div>
                         </div>
                         <div class="col-12">
                             <button type="submit" class="btn btn-primary">Save Nickname</button>
@@ -87,7 +89,8 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
                                    name="first_name"
                                    id="first_name"
                                    value="{{ user_obj.first_name }}"
-                                   {% if user_obj.profile.name_locked %}disabled readonly style="background-color: #e9ecef; cursor: not-allowed;"{% endif %}>
+                                   {% if user_obj.profile.name_locked %}disabled readonly
+                                   style="background-color: #e9ecef; cursor: not-allowed;"{% endif %}>
                             {% if user_obj.profile.name_locked %}
                                 <div class="form-text text-muted">
                                     <span class="icon-size-small">{% icon 'lock' %}</span>
@@ -111,7 +114,8 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
                                    name="last_name"
                                    id="last_name"
                                    value="{{ user_obj.last_name }}"
-                                   {% if user_obj.profile.name_locked %}disabled readonly style="background-color: #e9ecef; cursor: not-allowed;"{% endif %}>
+                                   {% if user_obj.profile.name_locked %}disabled readonly
+                                   style="background-color: #e9ecef; cursor: not-allowed;"{% endif %}>
                             {% if user_obj.profile.name_locked %}
                                 <div class="form-text text-muted">
                                     <span class="icon-size-small">{% icon 'lock' %}</span>
@@ -170,7 +174,8 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
                                       maxlength="300"
                                       placeholder="e.g., renewable energy, waste reduction, sustainable agriculture...">{{ user_obj.profile.sustainability_interests }}</textarea>
                             <div class="form-text">
-                                <span id="interestsCount">{{ user_obj.profile.sustainability_interests|length }}</span>/300 characters
+                                <span id="interestsCount">{{ user_obj.profile.sustainability_interests|length }}</span>/300
+                                characters
                             </div>
                         </div>
                         <div class="col-12">
@@ -229,11 +234,11 @@ Also provided guiance for modifiying aws configuration, modles nd views-->
         });
 
         // Character counters
-        document.getElementById('bio').addEventListener('input', function() {
+        document.getElementById('bio').addEventListener('input', function () {
             document.getElementById('bioCount').textContent = this.value.length;
         });
 
-        document.getElementById('sustainability_interests').addEventListener('input', function() {
+        document.getElementById('sustainability_interests').addEventListener('input', function () {
             document.getElementById('interestsCount').textContent = this.value.length;
         });
     </script>

@@ -3,7 +3,10 @@
 # AI Use: Claude Code on 11/03/2025
 # Prompt Summary: Requested implementation of a comprehensive pickup listings
 # feature to replace the unused PickupRequest model from core app
-
+# Source / AI Citation
+# Description: Adding privacy settings for listing images
+# AI Use: Claude Code on 12/03/2025
+# Prompt Summary: Requested help implementing privacy settings for images
 import os
 
 from django.conf import settings
@@ -57,10 +60,25 @@ class Pickup(models.Model):
         choices=PickupStatus.choices,
         default=PickupStatus.AVAILABLE,
     )
+    images_private = models.BooleanField(
+        default=False,
+        help_text="If enabled, images are only "
+        "visible to you and the assigned recycler.",
+    )
+
     requested_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_deleted = models.BooleanField(default=False)
+
+    photo_hidden = models.BooleanField(default=False)
+    approved_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="approved_pickups",
+    )
 
     class Meta:
         ordering = ["-created_at"]
@@ -85,6 +103,7 @@ class Pickup(models.Model):
         if self.can_be_assigned_to(user):
             self.assigned_to = user
             self.status = PickupStatus.ASSIGNED
+            self.approved_user = user
             self.save()
             return True
         return False
@@ -95,6 +114,19 @@ class Pickup(models.Model):
             self.save()
             return True
         return False
+
+    def user_can_see_images(self, user):
+        if not self.images.exists():
+            return False
+
+        if self.images_private:
+            return (
+                user == self.posted_by
+                or user == self.assigned_to
+                or user.has_perm("core.view_admin_dashboard")
+            )
+
+        return True
 
 
 class PickupImage(models.Model):
@@ -114,3 +146,30 @@ class PickupImage(models.Model):
 
     def __str__(self):
         return f"Image for {self.pickup.title}"
+
+
+class PickupRequestStatus(models.TextChoices):
+    PENDING = "pending", "Pending"
+    APPROVED = "approved", "Approved"
+    DECLINED = "declined", "Declined"
+
+
+class PickupRequest(models.Model):
+    pickup = models.ForeignKey(
+        Pickup, on_delete=models.CASCADE, related_name="pickup_requests"
+    )
+    requester = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="pickup_requests",
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=PickupRequestStatus.choices,
+        default=PickupRequestStatus.PENDING,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Request by {self.requester} for {self.pickup} ({self.status})"

@@ -28,6 +28,12 @@ Description: Added scroll-to and highlight for reported messages
 AI Use: Claude Code on 11/17/2025
 Prompt Summary: Requested assistance implementing scrolling to specific messages when the link to a message is clicked
 -->
+<!--
+Source / AI Citation
+Description: Auto-scroll to bottom of message thread
+AI Use: Claude Code on 12/07/2025
+Prompt Summary: Asked how to make chat automatically focus on the most recent message
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static icons %}
 {% load user_tags %}
@@ -50,7 +56,7 @@ Prompt Summary: Requested assistance implementing scrolling to specific messages
         </h1>
 
         <div id="chat-messages" class="border rounded p-3 mb-3" style="height: 400px; overflow-y: auto;">
-            {% for message in messages %}
+            {% for message in chat_messages %}
                 {% if message.sender == request.user %}
                     {% include "core/includes/chat_message_right.html" %}
                 {% else %}
@@ -68,9 +74,9 @@ Prompt Summary: Requested assistance implementing scrolling to specific messages
     <script>
         const roomName = "{{ room_name }}";
         const currentUser = "{{ request.user.username }}";
-        const currentUserImage = "{% if request.user.profile.image %}{{ request.user.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}";
+        const currentUserImage = "{{ request.user.profile.get_image_url }}";
         const otherUser = "{% if dm.user1 == request.user %}{{ dm.user2.username }}{% else %}{{ dm.user1.username }}{% endif %}";
-        const otherUserImage = "{% if dm.user1 == request.user %}{% if dm.user2.profile.image %}{{ dm.user2.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}{% else %}{% if dm.user1.profile.image %}{{ dm.user1.profile.image.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}{% endif %}";
+        const otherUserImage = "{% if dm.user1 == request.user %}{{ dm.user2.profile.get_image_url }}{% else %}{{ dm.user1.profile.get_image_url }}{% endif %}";
         const otherUserDisplayName = "{% if dm.user1 == request.user %}{{ dm.user2.get_display_name }}{% else %}{{ dm.user1.get_display_name }}{% endif %}";
         const otherUserProfileUrl = "/users/profile/" + otherUser + "/";
 
@@ -137,6 +143,10 @@ Prompt Summary: Requested assistance implementing scrolling to specific messages
         chatSocket.onerror = function (e) {
             console.error('WebSocket error:', e);
         };
+
+        // Scroll to bottom on page load
+        const messagesDiv = document.querySelector('#chat-messages');
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
 
         document.querySelector('#chat-message-input').focus();
         document.querySelector('#chat-message-input').onkeyup = function (e) {
