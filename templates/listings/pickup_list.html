@@ -54,6 +54,14 @@ Prompt Summary: Requested help adding photo privacy settings
                         </div>
                     </div>
                     <div class="mt-3">
+                        <div class="form-check">
+                            {{ filter_form.show_past }}
+                            <label class="form-check-label" for="id_show_past">
+                                {{ filter_form.show_past.label }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mt-3">
                         <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
                         <a href="{% url 'pickup_list' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
                     </div>

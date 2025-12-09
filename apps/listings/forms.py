@@ -171,3 +171,9 @@ class PickupFilterForm(forms.Form):
         initial="-created_at",
         widget=forms.Select(attrs={"class": "form-control"}),
     )
+    show_past = forms.BooleanField(
+        required=False,
+        initial=False,
+        label="Show past pickup dates",
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )

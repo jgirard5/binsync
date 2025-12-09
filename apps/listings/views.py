@@ -58,6 +58,7 @@ class PickupListView(LoginRequiredMixin, ListView):
         max_price = self.request.GET.get("max_price")
         search = self.request.GET.get("search")
         sort_by = self.request.GET.get("sort_by", "-created_at")
+        show_past = self.request.GET.get("show_past")
 
         if status:
             queryset = queryset.filter(status=status)
@@ -73,6 +74,13 @@ class PickupListView(LoginRequiredMixin, ListView):
                 Q(title__icontains=search)
                 | Q(description__icontains=search)
                 | Q(address__icontains=search)
+            )
+
+        if not show_past:
+            from django.utils import timezone
+
+            queryset = queryset.filter(
+                requested_date__gte=timezone.now().date()
             )
 
         if sort_by:
