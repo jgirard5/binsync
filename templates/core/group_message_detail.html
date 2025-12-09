@@ -42,9 +42,11 @@ Prompt Summary: Asked how to make chat automatically focus on the most recent me
 {% block content %}
     <div class="container mt-4">
         <div class="mb-3">
-            <button onclick="window.history.back()" class="btn btn-outline-secondary btn-sm">
-                {% icon 'arrow-left' %} Back
-            </button>
+            <a href="{{ request.META.HTTP_REFERER|default:'/' }}"
+               onclick="event.preventDefault(); handleSmartBack('{% url 'message_list' %}');"
+               class="btn btn-outline-secondary btn-sm">
+                <span class="align-middle">{% icon 'arrow-left' %}</span> Back
+            </a>
         </div>
 
         <h1>{{ group.name }}</h1>
