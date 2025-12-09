@@ -24,9 +24,9 @@ class Command(BaseCommand):
                 assigned_to=user, status=PickupStatus.COMPLETED
             ).count()
 
-            user.pickups_posted_count = posted_count
-            user.pickups_completed_count = completed_count
-            user.save(
+            user.profile.pickups_posted_count = posted_count
+            user.profile.pickups_completed_count = completed_count
+            user.profile.save(
                 update_fields=[
                     "pickups_posted_count",
                     "pickups_completed_count",

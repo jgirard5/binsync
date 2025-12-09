@@ -1,8 +1,8 @@
 from django.contrib.auth import get_user_model
-from django.db.models.signals import post_save, pre_save
+from django.db.models.signals import post_save
 from django.dispatch import receiver
 
-from .models import Pickup, PickupStatus
+from .models import Pickup
 
 User = get_user_model()
 
@@ -18,42 +18,8 @@ the dashboard
 @receiver(post_save, sender=Pickup)
 def increment_pickups_posted(sender, instance, created, **kwargs):
     """
-    Increment the poster's pickups_posted_count when a new pickup is created
+    Increment the poster's pickups_posted_count when created
     """
     if created:
-        profile = instance.posted_by.profile
-        profile.pickups_posted_count += 1
-        profile.save(update_fields=["pickups_posted_count"])
-
-
-@receiver(pre_save, sender=Pickup)
-def store_old_status(sender, instance, **kwargs):
-    """
-    Store the old status before saving to detect status changes
-    """
-    if instance.pk:
-        try:
-            old_instance = Pickup.objects.get(pk=instance.pk)
-            instance._old_status = old_instance.status
-        except Pickup.DoesNotExist:
-            instance._old_status = None
-    else:
-        instance._old_status = None
-
-
-@receiver(post_save, sender=Pickup)
-def increment_pickups_completed(sender, instance, created, **kwargs):
-    """
-    Increment the assigned user's pickups_completed_count when status changes
-    to COMPLETED
-    """
-    if not created and instance.assigned_to:
-        old_status = getattr(instance, "_old_status", None)
-        # Check if status just changed to COMPLETED
-        if (
-            old_status != PickupStatus.COMPLETED
-            and instance.status == PickupStatus.COMPLETED
-        ):
-            profile = instance.assigned_to.profile
-            profile.pickups_completed_count += 1
-            profile.save(update_fields=["pickups_completed_count"])
+        instance.posted_by.profile.pickups_posted_count += 1
+        instance.posted_by.profile.save(update_fields=["pickups_posted_count"])

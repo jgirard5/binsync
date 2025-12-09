@@ -173,3 +173,16 @@ class PickupRequest(models.Model):
 
     def __str__(self):
         return f"Request by {self.requester} for {self.pickup} ({self.status})"
+
+
+def mark_completed(self, user):
+    if self.assigned_to == user and self.status == PickupStatus.ASSIGNED:
+        self.status = PickupStatus.COMPLETED
+        self.save()
+
+        # Increment the completed count
+        user.profile.pickups_completed_count += 1
+        user.profile.save(update_fields=["pickups_completed_count"])
+
+        return True
+    return False
