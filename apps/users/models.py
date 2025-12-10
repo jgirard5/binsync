@@ -1,3 +1,9 @@
+import os
+
+from django.conf import settings
+from django.db import models
+from django.utils import timezone
+
 # Create your models here.
 # Source / AI Citation
 # Description:  New User Onboarding
@@ -14,11 +20,13 @@ user profile pic and allows the user to select a picture
 Also provided guidance for modifying aws configuration, models and views,
 had help debugging which resulted in the use of logger
 """
-import os
-
-from django.conf import settings
-from django.db import models
-from django.utils import timezone
+"""
+Source / AI Citation
+Description: track user listings and
+AI Use: Claude on 12/8/2025
+Prompt Summary: asked for help to add a lifetime pickups/ listing counter to
+the dashboard
+"""
 
 
 def unique_avatar_path(instance, filename):
@@ -71,6 +79,18 @@ class Profile(models.Model):
         blank=True,
         help_text="When the real name was first set and locked",
     )
+
+    def get_pickups_posted_count(self):
+        from apps.listings.models import Pickup
+
+        return Pickup.objects.filter(posted_by=self.user).count()
+
+    def get_pickups_completed_count(self):
+        from apps.listings.models import Pickup, PickupStatus
+
+        return Pickup.objects.filter(
+            assigned_to=self.user, status=PickupStatus.COMPLETED
+        ).count()
 
     def mark_welcome_seen(self):
         if not self.welcome_seen:
