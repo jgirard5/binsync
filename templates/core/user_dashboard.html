@@ -18,8 +18,23 @@ Description: User dashboard redesign
 AI Use: Claude Code on 11/04/2025
 Prompt Summary: Redesigned dashboard with card layout for better UX/UI
 -->
+
+<!--
+Source / AI Citation
+Description: track user listings and
+AI Use: Claude on 12/8/2025
+Prompt Summary: asked for help to add a lifetime pickups/ listing counter to the dashboard
+-->
+
+<!--
+Source / AI Citation
+Description: Added active pickup and request cards
+AI Use: Claude Code on 12/09/2024
+Prompt Summary: Asked for help adding and formatting cards for pickups and requests to give more info in the dashboard
+-->
+
 {% extends "allauth/layouts/base.html" %}
-{% load static icons %}
+{% load static icons user_tags %}
 {% block head_title %}Dashboard{% endblock %}
 {% block content %}
     <div class="container py-4">
@@ -28,38 +43,211 @@ Prompt Summary: Redesigned dashboard with card layout for better UX/UI
             <p class="text-muted">What would you like to do today?</p>
         </div>
 
+        {# Stats Cards #}
         <div class="row g-3 mb-4">
-            <div class="col-12">
-                <div class="card dashboard-card shadow-sm border-0 card-border-primary">
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100">
                     <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="icon-box icon-box-primary me-3">
-                                <span class="text-primary icon-size-large">
-                                    {% icon 'trash' %}
-                                </span>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <p class="text-muted mb-1 small">Pickups Posted</p>
+                                <h2 class="mb-0 fw-bold text-primary">{{ request.user.profile.get_pickups_posted_count }}</h2>
                             </div>
-                            <h5 class="card-title mb-0 fw-semibold">Pickup Listings</h5>
                         </div>
-                        <p class="card-text text-muted mb-3">Browse available trash and recycling pickups in your area,
-                            or post your own pickup request.</p>
-                        <a href="{% url 'pickup_list' %}" class="btn btn-primary w-100">View Listings</a>
-                        <a href="{% url 'pickup_create' %}" class="btn btn-outline-primary w-100 mt-2">Post a Pickup</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <p class="text-muted mb-1 small">Pickups Completed</p>
+                                <h2 class="mb-0 fw-bold text-success">{{ request.user.profile.get_pickups_completed_count }}</h2>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="alert alert-light border">
-            <div class="d-flex align-items-center">
+        {% if not active_pickups %}
+            <div class="row g-3 mb-4">
+                <div class="col-12">
+                    <div class="card dashboard-card shadow-sm border-0 card-border-primary">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-box icon-box-primary me-3">
+                                <span class="text-primary icon-size-large">
+                                    {% icon 'trash' %}
+                                </span>
+                                </div>
+                                <h5 class="card-title mb-0 fw-semibold">Pickup Listings</h5>
+                            </div>
+                            <p class="card-text text-muted mb-3">Browse available trash and recycling pickups in your
+                                area,
+                                or post your own pickup request.</p>
+                            <a href="{% url 'pickup_list' %}" class="btn btn-primary w-100">View Listings</a>
+                            <a href="{% url 'pickup_create' %}" class="btn btn-outline-primary w-100 mt-2">Post a
+                                Pickup</a>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {# Active Pickups #}
+        {% if active_pickups %}
+            <div class="row g-3 mb-4">
+                <div class="col-12">
+                    <div class="card dashboard-card shadow-sm border-0 card-border-success">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-box icon-box-primary me-3">
+                                    <span class="text-primary icon-size-large">
+                                        {% icon 'check-circle' %}
+                                    </span>
+                                </div>
+                                <h5 class="card-title mb-0 fw-semibold">Active Pickups</h5>
+                            </div>
+                            <p class="card-text text-muted mb-3">Your upcoming pickups (assigned or posted)</p>
+                            <div class="list-group list-group-flush">
+                                {% for pickup in active_pickups %}
+                                    <a href="{% url 'pickup_detail' pickup.pk %}"
+                                       class="list-group-item list-group-item-action px-0">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">{{ pickup.title }}</h6>
+                                                <small class="text-muted">
+                                                    {% icon 'calendar' %} {{ pickup.requested_date }}
+                                                    <span class="mx-1">•</span>
+                                                    <span
+                                                        class="badge bg-{{ pickup.status|yesno:'success,warning,secondary,danger' }}">
+                                                        {{ pickup.get_status_display }}
+                                                    </span>
+                                                    {% if pickup.posted_by == request.user %}
+                                                        <span class="mx-1">•</span>
+                                                        <span class="text-muted">Posted by you</span>
+                                                    {% elif pickup.assigned_to == request.user %}
+                                                        <span class="mx-1">•</span>
+                                                        <span class="text-muted">Assigned to you</span>
+                                                    {% endif %}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                            <a href="{% url 'my_pickups' %}" class="btn btn-primary w-100 mt-3">View All My
+                                Pickups</a>
+
+                            <a href="{% url 'pickup_create' %}" class="btn btn-outline-primary w-100 mt-2">Post a
+                                Pickup</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if outgoing_requests %}
+            <div class="row g-3 mb-4">
+                <div class="col-12">
+                    <div class="card dashboard-card shadow-sm border-0 card-border-info">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-box icon-box-secondary me-3">
+                                    <span class="text-secondary icon-size-large">
+                                        {% icon 'arrow-right-circle' %}
+                                    </span>
+                                </div>
+                                <h5 class="card-title mb-0 fw-semibold">
+                                    <a href="{% url 'my_pickups' %}#outgoing" class="text-decoration-none text-dark">Outgoing
+                                        Requests</a>
+                                </h5>
+                            </div>
+                            <p class="card-text text-muted mb-3">Your pending requests to pickup others' listings</p>
+                            <div class="list-group list-group-flush">
+                                {% for pickup_request in outgoing_requests %}
+                                    <a href="{% url 'pickup_detail' pickup_request.pickup.pk %}"
+                                       class="list-group-item list-group-item-action px-0">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">{{ pickup_request.pickup.title }}</h6>
+                                                <small class="text-muted">
+                                                    Requested {{ pickup_request.created_at|timesince }} ago
+                                                    <span class="mx-1">•</span>
+                                                    <span class="badge bg-warning">Pending</span>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if incoming_requests %}
+            <div class="row g-3 mb-4">
+                <div class="col-12">
+                    <div class="card dashboard-card shadow-sm border-0 card-border-warning">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-box icon-box-warning me-3">
+                                    <span class="text-warning icon-size-large">
+                                        {% icon 'arrow-left-circle' %}
+                                    </span>
+                                </div>
+                                <h5 class="card-title mb-0 fw-semibold">
+                                    <a href="{% url 'my_pickups' %}#incoming" class="text-decoration-none text-dark">Incoming
+                                        Requests</a>
+                                </h5>
+                            </div>
+                            <p class="card-text text-muted mb-3">Requests from others to pickup your listings</p>
+                            <div class="list-group list-group-flush">
+                                {% for pickup_request in incoming_requests %}
+                                    <a href="{% url 'pickup_detail' pickup_request.pickup.pk %}"
+                                       class="list-group-item list-group-item-action px-0">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">{{ pickup_request.pickup.title }}</h6>
+                                                <small class="text-muted">
+                                                    From: {{ pickup_request.requester.get_display_name }} <span
+                                                    class="fst-italic">@{{ pickup_request.requester.username }}</span>
+                                                    <span class="mx-1">•</span>
+                                                    {{ pickup_request.created_at|timesince }} ago
+                                                    <span class="mx-1">•</span>
+                                                    <span class="badge bg-warning">Pending</span>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% with pickups_completed=request.user.profile.get_pickups_completed_count pickups_posted=request.user.profile.get_pickups_posted_count %}
+            {% if pickups_completed == 0 and pickups_posted == 0 %}
+                <div class="alert alert-light border">
+                    <div class="d-flex align-items-center">
                 <span class="me-3 flex-shrink-0 text-primary icon-size-medium">
                     {% icon 'info' %}
                 </span>
-                <div>
-                    <strong>Need help getting started?</strong> Check out the pickup listings to find drivers, or post
-                    your own pickup to get your recycling transported!
+                        <div>
+                            <strong>Need help getting started?</strong> Check out the pickup listings to find drivers,
+                            or post your own pickup to get your recycling transported!
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
+            {% endif %}
+        {% endwith %}
     </div>
     {% include "core/includes/welcome_modal.html" %}
 {% endblock %}

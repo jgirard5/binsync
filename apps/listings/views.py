@@ -11,33 +11,41 @@
 # Prompt Summary: Asked how to only allow admins to see pickup requests
 # that are soft deleted
 
+
+# Source / AI Citation
+# Description: Added moderation option for reported listings
+# Adding a moderation banner, moderation mode, reports option
+# AI Use: CHAT GPT Code on 12/8/2025
+# Prompt Summary: Asked how to make a moderation system for
+# Edittng reported content.
+
+# Source / AI Citation
+# Description: Added incoming requests to My Pickups
+# AI Use: Claude Code on 12/09/2024
+# Prompt Summary: Asked for help adding a tab for incoming requests to the
+# My Pickups page
+
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import View
-from django.views.generic import (
-    CreateView,
-    DeleteView,
-    DetailView,
-    ListView,
-    UpdateView,
-)
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import PickupFilterForm, PickupForm, PickupImageFormSet
 from .models import Pickup, PickupRequest, PickupRequestStatus, PickupStatus
 
 
-class PickupListView(ListView):
+class PickupListView(LoginRequiredMixin, ListView):
     model = Pickup
     template_name = "listings/pickup_list.html"
     context_object_name = "pickups"
     paginate_by = 12
 
     def get_queryset(self):
-        # Filter out deleted pickups
         queryset = (
             Pickup.objects.filter(is_deleted=False)
             .select_related("posted_by", "assigned_to")
@@ -49,6 +57,7 @@ class PickupListView(ListView):
         max_price = self.request.GET.get("max_price")
         search = self.request.GET.get("search")
         sort_by = self.request.GET.get("sort_by", "-created_at")
+        show_past = self.request.GET.get("show_past")
 
         if status:
             queryset = queryset.filter(status=status)
@@ -66,6 +75,13 @@ class PickupListView(ListView):
                 | Q(address__icontains=search)
             )
 
+        if not show_past:
+            from django.utils import timezone
+
+            queryset = queryset.filter(
+                requested_date__gte=timezone.now().date()
+            )
+
         if sort_by:
             queryset = queryset.order_by(sort_by)
 
@@ -78,7 +94,7 @@ class PickupListView(ListView):
         return context
 
 
-class PickupDetailView(DetailView):
+class PickupDetailView(LoginRequiredMixin, DetailView):
     model = Pickup
     template_name = "listings/pickup_detail.html"
     context_object_name = "pickup"
@@ -149,6 +165,9 @@ class PickupUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     form_class = PickupForm
     template_name = "listings/pickup_form.html"
 
+    def get_queryset(self):
+        return Pickup.objects.filter(is_deleted=False)
+
     def test_func(self):
         pickup = self.get_object()
         return pickup.can_be_edited_by(self.request.user)
@@ -180,24 +199,73 @@ class PickupUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return reverse_lazy("pickup_detail", kwargs={"pk": self.object.pk})
 
 
-class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+class PickupModerateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Pickup
-    template_name = "listings/pickup_confirm_delete.html"
-    success_url = reverse_lazy("pickup_list")
+    form_class = PickupForm
+    template_name = "listings/pickup_form.html"
+
+    def test_func(self):
+        return self.request.user.has_perm("core.view_admin_dashboard")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["is_moderation"] = True
+        context["report_id"] = self.request.GET.get("report")
+        return context
+
+    def form_valid(self, form):
+        self.object = form.save(commit=False)
+        self.object.moderated = True
+        self.object.save()
+
+        messages.success(self.request, "Moderated content")
+        return redirect("pickup_detail", pk=self.object.pk)
+
+
+class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
 
     def test_func(self):
         """Used to check whether a user can delete a given pickup"""
-        pickup = self.get_object()
+        pickup = get_object_or_404(Pickup, pk=self.kwargs["pk"])
         return pickup.can_be_edited_by(self.request.user)
 
-    def delete(self, request, *args, **kwargs):
+    def get(self, request, pk):
+        """Display confirmation page"""
+        pickup = get_object_or_404(Pickup, pk=pk)
+
+        # Check permission
+        if not pickup.can_be_edited_by(request.user):
+            messages.error(
+                request, "You don't have permission to delete this pickup."
+            )
+            return redirect("pickup_detail", pk=pk)
+
+        return render(
+            request, "listings/pickup_confirm_delete.html", {"pickup": pickup}
+        )
+
+    def post(self, request, pk):
+        """Perform soft delete"""
+        pickup = get_object_or_404(Pickup, pk=pk)
+
+        # Check permission
+        if not pickup.can_be_edited_by(request.user):
+            messages.error(
+                request, "You don't have permission to delete this pickup."
+            )
+            return redirect("pickup_detail", pk=pk)
+
+        # Soft delete
+        pickup.is_deleted = True
+        pickup.save()
+
         messages.success(request, "Pickup listing deleted successfully!")
-        return super().delete(request, *args, **kwargs)
+        return redirect("pickup_list")
 
 
 class AssignPickupView(LoginRequiredMixin, View):
     def post(self, request, pk):
-        pickup = get_object_or_404(Pickup, pk=pk)
+        pickup = get_object_or_404(Pickup, pk=pk, is_deleted=False)
 
         if pickup.assign_to_user(request.user):
             messages.success(
@@ -217,7 +285,7 @@ class CompletePickupView(LoginRequiredMixin, View):
 
     # noinspection PyMethodMayBeStatic
     def post(self, request, pk):
-        pickup = get_object_or_404(Pickup, pk=pk)
+        pickup = get_object_or_404(Pickup, pk=pk, is_deleted=False)
 
         if pickup.mark_completed(request.user):
             messages.success(
@@ -258,12 +326,21 @@ class MyPickupsView(LoginRequiredMixin, ListView):
             .order_by("-created_at")
         )
 
-        context["approval_requests"] = (
+        context["incoming_requests"] = (
             PickupRequest.objects.filter(
                 pickup__posted_by=self.request.user,
                 status=PickupRequestStatus.PENDING,
             )
             .select_related("pickup", "requester")
+            .order_by("-created_at")
+        )
+
+        context["outgoing_requests"] = (
+            PickupRequest.objects.filter(
+                requester=self.request.user,
+                status=PickupRequestStatus.PENDING,
+            )
+            .select_related("pickup", "pickup__posted_by")
             .order_by("-created_at")
         )
 
@@ -320,6 +397,7 @@ class PickupRequestApproveView(LoginRequiredMixin, View):
             PickupRequest,
             pk=pk,
             pickup__posted_by=request.user,
+            pickup__is_deleted=False,
             status=PickupRequestStatus.PENDING,
         )
         pickup = pickup_request.pickup
@@ -348,6 +426,7 @@ class PickupRequestDeclineView(LoginRequiredMixin, View):
             PickupRequest,
             pk=pk,
             pickup__posted_by=request.user,
+            pickup__is_deleted=False,
             status=PickupRequestStatus.PENDING,
         )
         pickup_request.status = PickupRequestStatus.DECLINED

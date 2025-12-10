@@ -1,10 +1,18 @@
+from django.apps import AppConfig
+
 # Source / AI Citation
 # Description:  New User Onboarding
 # AI Use: ChatGPT on 10/26/2025
 # Prompt Summary: Asked how to create a welcome explainer of app
 # for first time users
 
-from django.apps import AppConfig
+"""
+Source / AI Citation
+Description: track user listings and
+AI Use: Claude on 12/8/2025
+Prompt Summary: asked for help to add a lifetime pickups/ listing counter to
+the dashboard
+"""
 
 
 class UsersConfig(AppConfig):

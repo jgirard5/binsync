@@ -10,36 +10,36 @@ Description: Report System for Content
 AI Use: CHATGPT Code on 11/13/2025
 Prompt Summary: Requested implementation of a reporting system to work for listings and messages
 -->
+<!--
+Source / AI Citation
+Description: Admin dashboard redesign to match user dashboard formatting
+AI Use: Claude Code on 12/09/2024
+Prompt Summary: Asked for help formatting admin dashboard to match user dashboard
+-->
 {% extends "allauth/layouts/base.html" %}
-{% block head_title %}Admin{% endblock %}
+{% load static icons %}
+{% block head_title %}Admin Dashboard{% endblock %}
 {% block content %}
     <div class="container py-4">
-        <h1 class="h3">Admin Dashboard</h1>
-        <p class="text-muted">Coming soon. You have access because you hold <code>core.view_admin_dashboard</code>.</p>
+        <div class="mb-4">
+            <h1 class="h2 mb-1">Admin Dashboard</h1>
+        </div>
 
-        <div class="row g-3">
-            <div class="col-md-4">
-                <div class="card">
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div class="card dashboard-card shadow-sm border-0 card-border-primary">
                     <div class="card-body">
-                        <div class="fw-semibold mb-1">Approvals</div>
-                        <div class="text-muted">Placeholder: approve pickup requests.</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="fw-semibold mb-1">Users</div>
-                        <div class="text-muted">Placeholder: manage users/roles.</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <a href="{% url 'admin_reports' %}">
-                            <div class="fw-semibold mb-1">User Reports</div>
-                        </a>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="icon-box icon-box-primary me-3">
+                                <span class="text-danger icon-size-large">
+                                    {% icon 'flag' %}
+                                </span>
+                            </div>
+                            <h5 class="card-title mb-0 fw-semibold">User Reports</h5>
+                        </div>
+                        <p class="card-text text-muted mb-3">Review and manage user-submitted reports for listings and
+                            messages that violate community guidelines.</p>
+                        <a href="{% url 'admin_reports' %}" class="btn btn-primary w-100">View Reports</a>
                     </div>
                 </div>
             </div>

@@ -4,6 +4,12 @@ Description: Group Message Formation
 AI Use: Claude on 10/31/2025
 Prompt Summary: I requested a template to create a group chat, in which users could be added and the conversation name could be set
 -->
+<!--
+Source / AI Citation
+Description: Search functionality for messages and group chat validation
+AI Use: Claude Code on 12/09/2024
+Prompt Summary: Asked for how to add message member search functionality
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static %}
 
@@ -11,41 +17,102 @@ Prompt Summary: I requested a template to create a group chat, in which users co
     <div class="container mt-4">
         <h1>Create Group Chat</h1>
 
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show mt-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
         <form method="post" class="mt-3">
             {% csrf_token %}
 
             <div class="mb-3">
                 <label for="name" class="form-label">Group Name</label>
-                <input type="text" class="form-control" id="name" name="name" required>
+                <input type="text" class="form-control" id="name" name="name" value="{{ name|default:'' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Search Participants</label>
+                <input type="text" class="form-control" id="participantSearchInput"
+                       placeholder="Search by name or username...">
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Select Participants</label>
                 <div class="border rounded p-3" style="max-height: 400px; overflow-y: auto;">
                     {% for user in users %}
-                        <label class="d-flex align-items-center p-2 rounded" for="user{{ user.id }}"
-                               style="cursor: pointer;">
-                            <input class="form-check-input me-3"
-                                   type="checkbox"
-                                   name="participants"
-                                   value="{{ user.id }}"
-                                   id="user{{ user.id }}"
-                                   style="flex-shrink: 0; margin-top: 0;">
-                            <div class="me-3" style="flex-shrink: 0;">
-                                {% include "core/includes/user_profile_image.html" with user=user clickable=False size=40 %}
+                        <div class="participant-item"
+                             data-username="{{ user.username|lower }}"
+                             data-displayname="{{ user.get_display_name|lower }}"
+                        >
+                            <div class="d-flex align-items-center p-2 rounded">
+                                <label class="d-flex align-items-center p-2 rounded"
+                                       for="user{{ user.id }}"
+                                       style="cursor: pointer;"
+                                >
+                                    <input class="form-check-input me-3 participant-checkbox"
+                                           type="checkbox"
+                                           name="participants"
+                                           value="{{ user.id }}"
+                                           id="user{{ user.id }}"
+                                           {% if selected_ids and user.id|stringformat:"s" in selected_ids %}checked{% endif %}
+                                           style="flex-shrink: 0; margin-top: 0;">
+                                </label>
+                                <div class="me-3" style="flex-shrink: 0;">
+                                    {% include "core/includes/user_profile_image.html" with user=user clickable=False size=40 %}
+                                </div>
+                                <div>
+                                    <div class="fw-bold">{{ user.get_display_name }}</div>
+                                    <small class="text-muted">@{{ user.username }}</small>
+                                </div>
                             </div>
-                            <div>
-                                <div class="fw-bold">{{ user.get_display_name }}</div>
-                                <small class="text-muted">@{{ user.username }}</small>
-                            </div>
-                        </label>
+                        </div>
                     {% endfor %}
                 </div>
-                <small class="text-muted d-block mt-2">Select one or more participants for the group</small>
+                <small class="text-muted d-block mt-2">Select at least two participants for the group</small>
+                <div id="participantError" class="text-danger mt-2" style="display: none;">Please select at least two
+                    participants.
+                </div>
             </div>
 
-            <button type="submit" class="btn btn-primary">Create Group Chat</button>
+            <button type="submit" class="btn btn-primary" id="createGroupBtn">Create Group Chat</button>
             <a href="{% url 'message_list' %}" class="btn btn-secondary">Cancel</a>
         </form>
     </div>
+
+    <script>
+        document.getElementById('participantSearchInput').addEventListener('input', function (e) {
+            console.log(e.target.value);
+            const searchTerm = e.target.value.toLowerCase();
+            const participantItems = document.querySelectorAll('.participant-item');
+
+            participantItems.forEach(item => {
+                const username = item.dataset.username;
+                const displayName = item.dataset.displayname;
+
+                if (username.includes(searchTerm) || displayName.includes(searchTerm)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            console.log(participantItems);
+        });
+
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const checkedBoxes = document.querySelectorAll('.participant-checkbox:checked');
+            const errorDiv = document.getElementById('participantError');
+
+            if (checkedBoxes.length < 2) {
+                e.preventDefault();
+                errorDiv.style.display = 'block';
+                return false;
+            }
+            errorDiv.style.display = 'none';
+            return true;
+        });
+    </script>
 {% endblock %}
