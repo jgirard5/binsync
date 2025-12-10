@@ -40,7 +40,6 @@ class PickupListView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        # Filter out deleted pickups
         queryset = (
             Pickup.objects.filter(is_deleted=False)
             .select_related("posted_by", "assigned_to")
@@ -152,6 +151,9 @@ class PickupUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     form_class = PickupForm
     template_name = "listings/pickup_form.html"
 
+    def get_queryset(self):
+        return Pickup.objects.filter(is_deleted=False)
+
     def test_func(self):
         pickup = self.get_object()
         return pickup.can_be_edited_by(self.request.user)
@@ -249,7 +251,7 @@ class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
 
 class AssignPickupView(LoginRequiredMixin, View):
     def post(self, request, pk):
-        pickup = get_object_or_404(Pickup, pk=pk)
+        pickup = get_object_or_404(Pickup, pk=pk, is_deleted=False)
 
         if pickup.assign_to_user(request.user):
             messages.success(
@@ -269,7 +271,7 @@ class CompletePickupView(LoginRequiredMixin, View):
 
     # noinspection PyMethodMayBeStatic
     def post(self, request, pk):
-        pickup = get_object_or_404(Pickup, pk=pk)
+        pickup = get_object_or_404(Pickup, pk=pk, is_deleted=False)
 
         if pickup.mark_completed(request.user):
             messages.success(
@@ -372,6 +374,7 @@ class PickupRequestApproveView(LoginRequiredMixin, View):
             PickupRequest,
             pk=pk,
             pickup__posted_by=request.user,
+            pickup__is_deleted=False,
             status=PickupRequestStatus.PENDING,
         )
         pickup = pickup_request.pickup
@@ -400,6 +403,7 @@ class PickupRequestDeclineView(LoginRequiredMixin, View):
             PickupRequest,
             pk=pk,
             pickup__posted_by=request.user,
+            pickup__is_deleted=False,
             status=PickupRequestStatus.PENDING,
         )
         pickup_request.status = PickupRequestStatus.DECLINED
