@@ -46,11 +46,6 @@ Prompt Summary: asked for help to add a lifetime pickups/ listing counter to the
                                 <p class="text-muted mb-1 small">Pickups Posted</p>
                                 <h2 class="mb-0 fw-bold text-primary">{{ request.user.profile.get_pickups_posted_count }}</h2>
                             </div>
-                            <div class="icon-box icon-box-primary">
-                                <span class="text-primary icon-size-large">
-                                    {% icon 'plus-circle' %}
-                                </span>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -91,30 +86,32 @@ Prompt Summary: asked for help to add a lifetime pickups/ listing counter to the
         </div>
 
         {% with pickups_completed=request.user.profile.get_pickups_completed_count pickups_posted=request.user.profile.get_pickups_posted_count %}
-        {% if pickups_completed == 0 and pickups_posted == 0 %}
-        <div class="alert alert-light border">
-            <div class="d-flex align-items-center">
+            {% if pickups_completed == 0 and pickups_posted == 0 %}
+                <div class="alert alert-light border">
+                    <div class="d-flex align-items-center">
                 <span class="me-3 flex-shrink-0 text-primary icon-size-medium">
                     {% icon 'info' %}
                 </span>
-                <div>
-                    <strong>Need help getting started?</strong> Check out the pickup listings to find drivers, or post
-                    your own pickup to get your recycling transported!
+                        <div>
+                            <strong>Need help getting started?</strong> Check out the pickup listings to find drivers,
+                            or post
+                            your own pickup to get your recycling transported!
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        {% elif pickups_completed >= 5 %}
-        <div class="alert alert-success border-success">
-            <div class="d-flex align-items-center">
+            {% elif pickups_completed >= 5 %}
+                <div class="alert alert-success border-success">
+                    <div class="d-flex align-items-center">
                 <span class="me-3 flex-shrink-0 text-success icon-size-medium">
                     {% icon 'award' %}
                 </span>
-                <div>
-                    <strong>Amazing work!</strong> You've completed {{ pickups_completed }} pickups. Keep up the great environmental impact!
+                        <div>
+                            <strong>Amazing work!</strong> You've completed {{ pickups_completed }} pickups. Keep up the
+                            great environmental impact!
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        {% endif %}
+            {% endif %}
         {% endwith %}
     </div>
     {% include "core/includes/welcome_modal.html" %}

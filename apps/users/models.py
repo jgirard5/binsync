@@ -81,13 +81,11 @@ class Profile(models.Model):
     )
 
     def get_pickups_posted_count(self):
-        """Get the count of pickups posted by this user"""
         from apps.listings.models import Pickup
 
         return Pickup.objects.filter(posted_by=self.user).count()
 
     def get_pickups_completed_count(self):
-        """Get the count of pickups completed by this user"""
         from apps.listings.models import Pickup, PickupStatus
 
         return Pickup.objects.filter(
