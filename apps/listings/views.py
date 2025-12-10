@@ -23,17 +23,11 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import View
-from django.views.generic import (
-    CreateView,
-    DeleteView,
-    DetailView,
-    ListView,
-    UpdateView,
-)
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import PickupFilterForm, PickupForm, PickupImageFormSet
 from .models import Pickup, PickupRequest, PickupRequestStatus, PickupStatus
@@ -46,7 +40,6 @@ class PickupListView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        # Filter out deleted pickups
         queryset = (
             Pickup.objects.filter(is_deleted=False)
             .select_related("posted_by", "assigned_to")
@@ -158,6 +151,9 @@ class PickupUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     form_class = PickupForm
     template_name = "listings/pickup_form.html"
 
+    def get_queryset(self):
+        return Pickup.objects.filter(is_deleted=False)
+
     def test_func(self):
         pickup = self.get_object()
         return pickup.can_be_edited_by(self.request.user)
@@ -212,24 +208,50 @@ class PickupModerateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return redirect("pickup_detail", pk=self.object.pk)
 
 
-class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
-    model = Pickup
-    template_name = "listings/pickup_confirm_delete.html"
-    success_url = reverse_lazy("pickup_list")
+class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
 
     def test_func(self):
         """Used to check whether a user can delete a given pickup"""
-        pickup = self.get_object()
+        pickup = get_object_or_404(Pickup, pk=self.kwargs["pk"])
         return pickup.can_be_edited_by(self.request.user)
 
-    def delete(self, request, *args, **kwargs):
+    def get(self, request, pk):
+        """Display confirmation page"""
+        pickup = get_object_or_404(Pickup, pk=pk)
+
+        # Check permission
+        if not pickup.can_be_edited_by(request.user):
+            messages.error(
+                request, "You don't have permission to delete this pickup."
+            )
+            return redirect("pickup_detail", pk=pk)
+
+        return render(
+            request, "listings/pickup_confirm_delete.html", {"pickup": pickup}
+        )
+
+    def post(self, request, pk):
+        """Perform soft delete"""
+        pickup = get_object_or_404(Pickup, pk=pk)
+
+        # Check permission
+        if not pickup.can_be_edited_by(request.user):
+            messages.error(
+                request, "You don't have permission to delete this pickup."
+            )
+            return redirect("pickup_detail", pk=pk)
+
+        # Soft delete
+        pickup.is_deleted = True
+        pickup.save()
+
         messages.success(request, "Pickup listing deleted successfully!")
-        return super().delete(request, *args, **kwargs)
+        return redirect("pickup_list")
 
 
 class AssignPickupView(LoginRequiredMixin, View):
     def post(self, request, pk):
-        pickup = get_object_or_404(Pickup, pk=pk)
+        pickup = get_object_or_404(Pickup, pk=pk, is_deleted=False)
 
         if pickup.assign_to_user(request.user):
             messages.success(
@@ -249,7 +271,7 @@ class CompletePickupView(LoginRequiredMixin, View):
 
     # noinspection PyMethodMayBeStatic
     def post(self, request, pk):
-        pickup = get_object_or_404(Pickup, pk=pk)
+        pickup = get_object_or_404(Pickup, pk=pk, is_deleted=False)
 
         if pickup.mark_completed(request.user):
             messages.success(
@@ -352,6 +374,7 @@ class PickupRequestApproveView(LoginRequiredMixin, View):
             PickupRequest,
             pk=pk,
             pickup__posted_by=request.user,
+            pickup__is_deleted=False,
             status=PickupRequestStatus.PENDING,
         )
         pickup = pickup_request.pickup
@@ -380,6 +403,7 @@ class PickupRequestDeclineView(LoginRequiredMixin, View):
             PickupRequest,
             pk=pk,
             pickup__posted_by=request.user,
+            pickup__is_deleted=False,
             status=PickupRequestStatus.PENDING,
         )
         pickup_request.status = PickupRequestStatus.DECLINED
