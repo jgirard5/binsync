@@ -14,17 +14,11 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import View
-from django.views.generic import (
-    CreateView,
-    DeleteView,
-    DetailView,
-    ListView,
-    UpdateView,
-)
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import PickupFilterForm, PickupForm, PickupImageFormSet
 from .models import Pickup, PickupRequest, PickupRequestStatus, PickupStatus
@@ -180,19 +174,71 @@ class PickupUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return reverse_lazy("pickup_detail", kwargs={"pk": self.object.pk})
 
 
-class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+class PickupModerateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Pickup
-    template_name = "listings/pickup_confirm_delete.html"
-    success_url = reverse_lazy("pickup_list")
+    form_class = PickupForm
+    template_name = "listings/pickup_form.html"
+
+    def test_func(self):
+        return self.request.user.has_perm("core.view_admin_dashboard")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["is_moderation"] = True
+        context["report_id"] = self.request.GET.get("report")
+        return context
+
+    def form_valid(self, form):
+        self.object = form.save(commit=False)
+        self.object.moderated = True
+        self.object.save()
+
+        messages.success(self.request, "Moderated content")
+        return redirect("pickup_detail", pk=self.object.pk)
+
+
+class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
+    """
+    Soft delete view - sets is_deleted=True instead of removing from database
+    """
 
     def test_func(self):
         """Used to check whether a user can delete a given pickup"""
-        pickup = self.get_object()
+        pickup = get_object_or_404(Pickup, pk=self.kwargs["pk"])
         return pickup.can_be_edited_by(self.request.user)
 
-    def delete(self, request, *args, **kwargs):
+    def get(self, request, pk):
+        """Display confirmation page"""
+        pickup = get_object_or_404(Pickup, pk=pk)
+
+        # Check permission
+        if not pickup.can_be_edited_by(request.user):
+            messages.error(
+                request, "You don't have permission to delete this pickup."
+            )
+            return redirect("pickup_detail", pk=pk)
+
+        return render(
+            request, "listings/pickup_confirm_delete.html", {"pickup": pickup}
+        )
+
+    def post(self, request, pk):
+        """Perform soft delete"""
+        pickup = get_object_or_404(Pickup, pk=pk)
+
+        # Check permission
+        if not pickup.can_be_edited_by(request.user):
+            messages.error(
+                request, "You don't have permission to delete this pickup."
+            )
+            return redirect("pickup_detail", pk=pk)
+
+        # Soft delete
+        pickup.is_deleted = True
+        pickup.save()
+
         messages.success(request, "Pickup listing deleted successfully!")
-        return super().delete(request, *args, **kwargs)
+        return redirect("pickup_list")
 
 
 class AssignPickupView(LoginRequiredMixin, View):
