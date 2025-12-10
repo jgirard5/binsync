@@ -14,6 +14,7 @@
 # at a time
 from django import forms
 from django.forms import inlineformset_factory
+from django.utils import timezone
 
 from .models import Pickup, PickupImage
 
@@ -84,6 +85,14 @@ class PickupForm(forms.ModelForm):
         if price and price < 0:
             raise forms.ValidationError("Price cannot be negative")
         return price
+
+    def clean_requested_date(self):
+        requested_date = self.cleaned_data.get("requested_date")
+        if requested_date and requested_date < timezone.now().date():
+            raise forms.ValidationError(
+                "Invalid pickup date. Please select today or a future date."
+            )
+        return requested_date
 
 
 class PickupImageForm(forms.ModelForm):

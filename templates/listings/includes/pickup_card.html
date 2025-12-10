@@ -1,0 +1,83 @@
+<!--
+Source / AI Citation
+Description: Reusable pickup listing card component
+AI Use: Claude Code on 12/8/2024
+Prompt Summary: Asked how to make a reusable pickup card component that could work in the generic pickup list
+and the My Pickups list
+-->
+{% load static pickup_tags icons user_tags %}
+<div class="card h-100">
+    {% can_see_pickup_images pickup request.user as can_view %}
+    {% if can_view and pickup.images.first %}
+        <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
+             alt="{{ pickup.title }}" style="height: 200px; object-fit: cover;">
+    {% else %}
+        <div class="card-img-top d-flex align-items-center justify-content-center"
+             style="height: 200px; background-color: #e9ecef; border-bottom: 2px dashed #dee2e6;">
+            <span style="font-size: 3rem; color: #6c757d;">{% icon 'camera-off' %}</span>
+        </div>
+    {% endif %}
+    <div class="card-body">
+        <h5 class="card-title">{{ pickup.title }}</h5>
+        <p class="card-text text-muted small">{{ pickup.description|truncatewords:15 }}</p>
+        <div class="mb-2">
+            {% if approval_mode %}
+                <span class="badge bg-warning">Awaiting Approval</span>
+            {% else %}
+                <span class="badge
+                    {% if pickup.status == 'available' %}bg-success
+                    {% elif pickup.status == 'assigned' %}bg-warning
+                    {% elif pickup.status == 'completed' %}bg-secondary
+                    {% else %}bg-danger{% endif %}">
+                    {{ pickup.get_status_display }}
+                </span>
+            {% endif %}
+        </div>
+        {% if show_assigned_to and pickup.assigned_to %}
+            <p class="small text-muted mb-2">
+                <span class="align-middle">{% icon 'person-check' %}</span> Assigned
+                to: {% user_profile_link pickup.assigned_to %}
+            </p>
+        {% endif %}
+        {% if show_posted_by and pickup.posted_by %}
+            <p class="small text-muted mb-2">
+                <span class="align-middle">{% icon 'person' %}</span> Posted
+                by: {% user_profile_link pickup.posted_by %}
+            </p>
+        {% endif %}
+        {% if show_requester and pickup_request %}
+            <p class="small text-muted mb-2">
+                <span class="align-middle">{% icon 'person' %}</span> Requested
+                by: {% user_profile_link pickup_request.requester %}
+            </p>
+        {% endif %}
+        <div class="{% if approval_mode %}mb-2{% else %}d-flex justify-content-between align-items-center{% endif %}">
+            <div>
+                <strong>${{ pickup.price }}</strong>
+                <br>
+                <small class="text-muted">{{ pickup.size }} bag{{ pickup.size|pluralize }}</small>
+            </div>
+            {% if not approval_mode %}
+                <a href="{% url 'pickup_detail' pickup.pk %}"
+                   class="btn btn-sm btn-outline-primary">{{ button_text|default:"View Details" }}</a>
+            {% endif %}
+        </div>
+        {% if approval_mode and pickup_request %}
+            <div class="d-flex justify-content-between mt-3">
+                <form method="post" action="{% url 'pickup_request_approve' pickup_request.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-success btn-sm">Approve</button>
+                </form>
+                <form method="post" action="{% url 'pickup_request_decline' pickup_request.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-danger btn-sm">Decline</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+    <div class="card-footer text-muted small">
+        <span class="align-middle">{% icon 'geo-alt' %}</span> {{ pickup.address|truncatewords:3 }}
+        <br>
+        <span class="align-middle">{% icon 'calendar' %}</span> {{ pickup.requested_date }}
+    </div>
+</div>

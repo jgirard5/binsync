@@ -11,6 +11,15 @@
 # Prompt Summary: Asked how to only allow admins to see pickup requests
 # that are soft deleted
 
+
+# Source / AI Citation
+# Description: Added moderation option for reported listings
+# Adding a moderation banner, moderation mode, reports option
+# AI Use: CHAT GPT Code on 12/8/2025
+# Prompt Summary: Asked how to make a moderation system for
+# Edittng reported content.
+
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
@@ -31,7 +40,6 @@ class PickupListView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        # Filter out deleted pickups
         queryset = (
             Pickup.objects.filter(is_deleted=False)
             .select_related("posted_by", "assigned_to")
@@ -143,6 +151,9 @@ class PickupUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     form_class = PickupForm
     template_name = "listings/pickup_form.html"
 
+    def get_queryset(self):
+        return Pickup.objects.filter(is_deleted=False)
+
     def test_func(self):
         pickup = self.get_object()
         return pickup.can_be_edited_by(self.request.user)
@@ -198,9 +209,6 @@ class PickupModerateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
 
 class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
-    """
-    Soft delete view - sets is_deleted=True instead of removing from database
-    """
 
     def test_func(self):
         """Used to check whether a user can delete a given pickup"""
@@ -243,7 +251,7 @@ class PickupDeleteView(LoginRequiredMixin, UserPassesTestMixin, View):
 
 class AssignPickupView(LoginRequiredMixin, View):
     def post(self, request, pk):
-        pickup = get_object_or_404(Pickup, pk=pk)
+        pickup = get_object_or_404(Pickup, pk=pk, is_deleted=False)
 
         if pickup.assign_to_user(request.user):
             messages.success(
@@ -263,7 +271,7 @@ class CompletePickupView(LoginRequiredMixin, View):
 
     # noinspection PyMethodMayBeStatic
     def post(self, request, pk):
-        pickup = get_object_or_404(Pickup, pk=pk)
+        pickup = get_object_or_404(Pickup, pk=pk, is_deleted=False)
 
         if pickup.mark_completed(request.user):
             messages.success(
@@ -366,6 +374,7 @@ class PickupRequestApproveView(LoginRequiredMixin, View):
             PickupRequest,
             pk=pk,
             pickup__posted_by=request.user,
+            pickup__is_deleted=False,
             status=PickupRequestStatus.PENDING,
         )
         pickup = pickup_request.pickup
@@ -394,6 +403,7 @@ class PickupRequestDeclineView(LoginRequiredMixin, View):
             PickupRequest,
             pk=pk,
             pickup__posted_by=request.user,
+            pickup__is_deleted=False,
             status=PickupRequestStatus.PENDING,
         )
         pickup_request.status = PickupRequestStatus.DECLINED

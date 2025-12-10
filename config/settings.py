@@ -228,6 +228,7 @@ DJANGO_ICONS = {
         "flag": {"name": "hgi-stroke hgi-flag-02"},
         "check-circle": {"name": "hgi-stroke hgi-tick-02"},
         "alert-circle": {"name": "hgi-stroke hgi-alert-02"},
+        "plus-circle": {"name": "hgi-stroke hgi-plus-sign-circle"},
         "pencil": {"name": "hgi-stroke hgi-pencil-edit-01"},
         "geo-alt": {"name": "hgi-stroke hgi-location-04"},
         "calendar": {"name": "hgi-stroke hgi-calendar-03"},
@@ -244,5 +245,6 @@ DJANGO_ICONS = {
             "name": "hgi-stroke hgi-more-horizontal-circle-02"
         },
         "camera-off": {"name": "hgi-stroke hgi-camera-off-01"},
+        "logout": {"name": "hgi-stroke hgi-logout-square-01"},
     },
 }

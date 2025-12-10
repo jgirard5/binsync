@@ -10,6 +10,14 @@ Description: Admin reports UI improvements and enhancements
 AI Use: Claude Code on 11/17/2025
 Prompt Summary: Asked for assistance improving the UI of the table and replacing the actions with a dropdown menu
 -->
+<!--
+Source / AI Citation
+Description: Added moderation option for reported listings
+Adding a moderation banner, moderation mode, reports option
+AI Use: CHAT GPT Code on 12/8/2025
+Prompt Summary: Asked how to make a moderation system for
+Edittng reported content.
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static icons %}
 {% load user_tags %}
@@ -137,6 +145,13 @@ Prompt Summary: Asked for assistance improving the UI of the table and replacing
                                                 <li>
                                                     <hr class="dropdown-divider">
                                                 </li>
+                                                {% if report.content_type.model == "pickup" and report.content_object %}
+                                                    <li>
+                                                        <a class="dropdown-item"
+                                                           href="{% url 'pickup_moderate' report.content_object.id %}?report={{ report.id }}"> {% icon 'pencil' %}
+                                                            Moderate Listing </a>
+                                                    </li>
+                                                {% endif %}
                                                 {% if report.content_object.is_deleted %}
                                                     <li>
                                                         <a class="dropdown-item"

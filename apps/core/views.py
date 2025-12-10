@@ -23,6 +23,12 @@
 # Prompt Summary: Asked for help combining DMs and group chats
 # into a single list
 
+# Source / AI Citation
+# Description: Added moderation option for reported listings
+# Adding a moderation banner, moderation mode, reports option
+# AI Use: CHAT GPT Code on 12/8/2025
+# Prompt Summary: Asked how to make a moderation system for
+# Edittng reported content.
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import (
@@ -427,6 +433,21 @@ def restore_reported_content(request, pk):
 
         report.action_taken = "Content restored"
         report.save()
+
+    return redirect("admin_reports")
+
+
+@login_required
+@permission_required("core.view_admin_dashboard", raise_exception=True)
+def edit_reported_content(request, pk):
+    report = get_object_or_404(Report, pk=pk)
+    obj = report.content_object
+
+    if isinstance(obj, Pickup):
+        try:
+            return redirect(obj.get_edit_url())
+        except Exception:
+            pass
 
     return redirect("admin_reports")
 

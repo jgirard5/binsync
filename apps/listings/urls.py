@@ -1,3 +1,10 @@
+# Source / AI Citation
+# Description: Added moderation option for reported listings
+# Adding a moderation banner, moderation mode, reports option
+# AI Use: CHAT GPT Code on 12/8/2025
+# Prompt Summary: Asked how to make a moderation system for
+# Edittng reported content.
+
 from django.urls import path
 
 from . import views
@@ -41,5 +48,10 @@ urlpatterns = [
         "pickup-requests/<int:pk>/decline/",
         views.PickupRequestDeclineView.as_view(),
         name="pickup_request_decline",
+    ),
+    path(
+        "pickup/<int:pk>/moderate/",
+        views.PickupModerateView.as_view(),
+        name="pickup_moderate",
     ),
 ]
