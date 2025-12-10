@@ -24,11 +24,19 @@
 # into a single list
 
 # Source / AI Citation
+# Description: Search functionality for messages and group chat validation
+# AI Use: Claude Code on 12/09/2024
+# Prompt Summary: Asked for how to add message search functionality and how
+# to ensure at least two members in a group chat
+
+# Source / AI Citation
 # Description: Added moderation option for reported listings
 # Adding a moderation banner, moderation mode, reports option
 # AI Use: CHAT GPT Code on 12/8/2025
 # Prompt Summary: Asked how to make a moderation system for
 # Edittng reported content.
+
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import (
@@ -58,6 +66,8 @@ def home(request):
 @never_cache
 @login_required
 def unified_message_list(request):
+    search_query = request.GET.get("search", "")
+
     latest_dm_message_qs = Message.objects.filter(
         direct_message=OuterRef("pk")
     ).order_by("-timestamp")
@@ -74,6 +84,16 @@ def unified_message_list(request):
         ),
     )
 
+    if search_query:
+        dms = dms.filter(
+            Q(user1__username__icontains=search_query)
+            | Q(user1__first_name__icontains=search_query)
+            | Q(user1__last_name__icontains=search_query)
+            | Q(user2__username__icontains=search_query)
+            | Q(user2__first_name__icontains=search_query)
+            | Q(user2__last_name__icontains=search_query)
+        )
+
     latest_group_message_qs = Message.objects.filter(
         group_message=OuterRef("pk")
     ).order_by("-timestamp")
@@ -87,6 +107,14 @@ def unified_message_list(request):
             latest_group_message_qs.values("sender_id")[:1]
         ),
     )
+
+    if search_query:
+        groups = groups.filter(
+            Q(name__icontains=search_query)
+            | Q(participants__username__icontains=search_query)
+            | Q(participants__first_name__icontains=search_query)
+            | Q(participants__last_name__icontains=search_query)
+        ).distinct()
 
     conversation_list = []
 
@@ -134,7 +162,11 @@ def unified_message_list(request):
     return render(
         request,
         "core/unified_message_list.html",
-        {"conversations": conversation_list, "all_users": all_users},
+        {
+            "conversations": conversation_list,
+            "all_users": all_users,
+            "search_query": search_query,
+        },
     )
 
 
@@ -307,6 +339,23 @@ def create_group_message(request):
     if request.method == "POST":
         name = request.POST.get("name")
         participant_ids = request.POST.getlist("participants")
+
+        if len(participant_ids) < 2:
+            messages.error(
+                request,
+                "Please select at least two participants for the group chat.",
+            )
+            users = User.objects.exclude(id=request.user.id)
+            return render(
+                request,
+                "core/create_group_message.html",
+                {
+                    "users": users,
+                    "name": name,
+                    "selected_ids": participant_ids,
+                },
+            )
+
         group = GroupMessage.objects.create(name=name, created_by=request.user)
         group.participants.add(request.user)
         for user_id in participant_ids:

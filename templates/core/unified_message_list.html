@@ -4,6 +4,12 @@ Description: Unified message list combining DMs and group chats
 AI Use: Claude Code on 12/07/2025
 Prompt Summary: Asked for help combining DMs and group chats into a single list
 -->
+<!--
+Source / AI Citation
+Description: Search functionality for messages and group chat validation
+AI Use: Claude Code on 12/09/2024
+Prompt Summary: Asked for how to add message member search functionality
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load static humanize icons %}
 {% block content %}
@@ -18,6 +24,20 @@ Prompt Summary: Asked for help combining DMs and group chats into a single list
                     <span class="align-middle me-2">{% icon 'people' %}</span>New Group
                 </a>
             </div>
+        </div>
+
+        <div class="mb-3">
+            <form method="get" action="{% url 'message_list' %}">
+                <div class="input-group">
+                    <span class="input-group-text">{% icon 'search' %}</span>
+                    <input type="text" name="search" class="form-control"
+                           placeholder="Search messages by participant name or group name..."
+                           value="{{ search_query }}">
+                    {% if search_query %}
+                        <a href="{% url 'message_list' %}" class="btn btn-outline-secondary">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
         </div>
 
         {% if conversations %}
@@ -118,11 +138,18 @@ Prompt Summary: Asked for help combining DMs and group chats into a single list
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
+                        <label class="form-label">Search User</label>
+                        <input type="text" class="form-control" id="userSearchInput"
+                               placeholder="Search by name or username...">
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label">Select User</label>
-                        <div class="list-group" style="max-height: 400px; overflow-y: auto;">
+                        <div id="userList" class="list-group" style="max-height: 400px; overflow-y: auto;">
                             {% for user in all_users %}
                                 <a href="{% url 'create_direct_message' user.id %}"
-                                   class="list-group-item list-group-item-action">
+                                   class="list-group-item list-group-item-action user-item"
+                                   data-username="{{ user.username|lower }}"
+                                   data-displayname="{{ user.get_display_name|lower }}">
                                     <div class="d-flex align-items-center">
                                         <div class="me-3">
                                             {% include "core/includes/user_profile_image.html" with user=user clickable=False size=40 %}
@@ -140,4 +167,22 @@ Prompt Summary: Asked for help combining DMs and group chats into a single list
             </div>
         </div>
     </div>
+
+    <script>
+        document.getElementById('userSearchInput').addEventListener('input', function (e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const userItems = document.querySelectorAll('.user-item');
+
+            userItems.forEach(item => {
+                const username = item.dataset.username;
+                const displayName = item.dataset.displayname;
+
+                if (username.includes(searchTerm) || displayName.includes(searchTerm)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    </script>
 {% endblock %}
