@@ -5,9 +5,9 @@ Bootstrap customization is in static/scss/custom.scss
 
 /*
 Source / AI Citation
-Description: Mobile navbar styling with profile header
-AI Use: Claude Code on 11/17/2025
-Prompt Summary: Asked for assistance restyling the navbar hamburger menu on small screens
+Description: Mobile navbar styling with profile header, past pickup date styling
+AI Use: Claude Code on 11/17/2025, 12/9/2024
+Prompt Summary: Asked for assistance restyling the navbar hamburger menu on small screens, visual indicators for past pickup dates
 */
 
 /* Sticky footer layout */
@@ -141,6 +141,20 @@ footer {
 
 .mobile-profile-header .text-muted {
     color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Past pickup date styling */
+.past-pickup-date {
+    opacity: 0.6;
+    filter: grayscale(30%);
+}
+
+.past-pickup-date:hover {
+    opacity: 0.9;
+}
+
+.past-pickup-date .card-img-top {
+    filter: grayscale(50%) blur(1px);
 }
 
 /* Responsive */

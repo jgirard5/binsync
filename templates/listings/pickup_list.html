@@ -20,14 +20,11 @@ Prompt Summary: Requested help adding photo privacy settings
                 <h1>Pickup Listings</h1>
                 <p class="text-muted">Browse available trash and recycling pickups</p>
             </div>
-            <div class="col-md-6 text-end">
+            <div class="col-md-6 text-end align-self-center">
                 {% if user.is_authenticated %}
                     <a href="{% url 'pickup_create' %}" class="btn btn-primary">
                         {% load icons %}
                         <span class="align-middle">{% icon 'plus-circle' %}</span> Post a Pickup
-                    </a>
-                    <a href="{% url 'my_pickups' %}" class="btn btn-outline-primary">
-                        My Pickups
                     </a>
                 {% endif %}
             </div>
@@ -51,6 +48,14 @@ Prompt Summary: Requested help adding photo privacy settings
                         </div>
                         <div class="col-md-2">
                             {{ filter_form.sort_by }}
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="form-check">
+                            {{ filter_form.show_past }}
+                            <label class="form-check-label" for="id_show_past">
+                                {{ filter_form.show_past.label }}
+                            </label>
                         </div>
                     </div>
                     <div class="mt-3">

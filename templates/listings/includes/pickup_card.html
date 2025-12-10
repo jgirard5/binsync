@@ -6,7 +6,8 @@ Prompt Summary: Asked how to make a reusable pickup card component that could wo
 and the My Pickups list
 -->
 {% load static pickup_tags icons user_tags %}
-<div class="card h-100">
+{% now "Y-m-d" as today %}
+<div class="card h-100 {% if pickup.requested_date|date:'Y-m-d' < today %}past-pickup-date{% endif %}">
     {% can_see_pickup_images pickup request.user as can_view %}
     {% if can_view and pickup.images.first %}
         <img src="{{ pickup.images.first.image.url }}" class="card-img-top"
@@ -31,6 +32,9 @@ and the My Pickups list
                     {% else %}bg-danger{% endif %}">
                     {{ pickup.get_status_display }}
                 </span>
+            {% endif %}
+            {% if pickup.requested_date|date:'Y-m-d' < today %}
+                <span class="badge bg-dark">Past Pickup Date</span>
             {% endif %}
         </div>
         {% if show_assigned_to and pickup.assigned_to %}
@@ -76,8 +80,10 @@ and the My Pickups list
         {% endif %}
     </div>
     <div class="card-footer text-muted small">
-        <span class="align-middle">{% icon 'geo-alt' %}</span> {{ pickup.address|truncatewords:3 }}
+        <span class="align-middle">{% icon 'geo-alt' %} {{ pickup.address|truncatewords:3 }}</span>
         <br>
-        <span class="align-middle">{% icon 'calendar' %}</span> {{ pickup.requested_date }}
+        <span class="align-middle fw-semibold">{% icon 'calendar' %} Pickup: {{ pickup.requested_date }}</span>
+        <br>
+        <span class="align-middle">{% icon 'clock' %} Posted: {{ pickup.created_at|date }}</span>
     </div>
 </div>

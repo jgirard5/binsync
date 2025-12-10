@@ -85,6 +85,9 @@ Prompt Summary: Added script to display Django messages as toasts site-wide
                             <a class="nav-link-custom" href="{% url 'pickup_list' %}">Listings</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link-custom" href="{% url 'my_pickups' %}">My Pickups</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link-custom" href="{% url 'message_list' %}">Messages</a>
                         </li>
                         {% if perms.core.view_admin_dashboard %}
@@ -179,7 +182,6 @@ Prompt Summary: Added script to display Django messages as toasts site-wide
                 </div>
                 <div class="col-lg-4 text-lg-end">
                     <p class="text-muted small mb-1">&copy; 2025 Group B-26</p>
-                    <p class="text-muted small mb-0">Built with Django & Bootstrap</p>
                 </div>
             </div>
         </div>
@@ -188,6 +190,7 @@ Prompt Summary: Added script to display Django messages as toasts site-wide
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
+<script src="{% static 'js/smart_back.js' %}"></script>
 {% if user.is_authenticated %}
     <script>
         // Global notification WebSocket

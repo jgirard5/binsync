@@ -19,6 +19,12 @@
 # Prompt Summary: Asked how to make a moderation system for
 # Edittng reported content.
 
+# Source / AI Citation
+# Description: Added incoming requests to My Pickups
+# AI Use: Claude Code on 12/09/2024
+# Prompt Summary: Asked for help adding a tab for incoming requests to the
+# My Pickups page
+
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
@@ -33,7 +39,7 @@ from .forms import PickupFilterForm, PickupForm, PickupImageFormSet
 from .models import Pickup, PickupRequest, PickupRequestStatus, PickupStatus
 
 
-class PickupListView(ListView):
+class PickupListView(LoginRequiredMixin, ListView):
     model = Pickup
     template_name = "listings/pickup_list.html"
     context_object_name = "pickups"
@@ -51,6 +57,7 @@ class PickupListView(ListView):
         max_price = self.request.GET.get("max_price")
         search = self.request.GET.get("search")
         sort_by = self.request.GET.get("sort_by", "-created_at")
+        show_past = self.request.GET.get("show_past")
 
         if status:
             queryset = queryset.filter(status=status)
@@ -68,6 +75,13 @@ class PickupListView(ListView):
                 | Q(address__icontains=search)
             )
 
+        if not show_past:
+            from django.utils import timezone
+
+            queryset = queryset.filter(
+                requested_date__gte=timezone.now().date()
+            )
+
         if sort_by:
             queryset = queryset.order_by(sort_by)
 
@@ -80,7 +94,7 @@ class PickupListView(ListView):
         return context
 
 
-class PickupDetailView(DetailView):
+class PickupDetailView(LoginRequiredMixin, DetailView):
     model = Pickup
     template_name = "listings/pickup_detail.html"
     context_object_name = "pickup"
@@ -312,12 +326,21 @@ class MyPickupsView(LoginRequiredMixin, ListView):
             .order_by("-created_at")
         )
 
-        context["approval_requests"] = (
+        context["incoming_requests"] = (
             PickupRequest.objects.filter(
                 pickup__posted_by=self.request.user,
                 status=PickupRequestStatus.PENDING,
             )
             .select_related("pickup", "requester")
+            .order_by("-created_at")
+        )
+
+        context["outgoing_requests"] = (
+            PickupRequest.objects.filter(
+                requester=self.request.user,
+                status=PickupRequestStatus.PENDING,
+            )
+            .select_related("pickup", "pickup__posted_by")
             .order_by("-created_at")
         )
 
