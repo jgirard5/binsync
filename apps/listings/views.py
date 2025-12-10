@@ -19,6 +19,12 @@
 # Prompt Summary: Asked how to make a moderation system for
 # Edittng reported content.
 
+# Source / AI Citation
+# Description: Added incoming requests to My Pickups
+# AI Use: Claude Code on 12/09/2024
+# Prompt Summary: Asked for help adding a tab for incoming requests to the
+# My Pickups page
+
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
@@ -320,12 +326,21 @@ class MyPickupsView(LoginRequiredMixin, ListView):
             .order_by("-created_at")
         )
 
-        context["approval_requests"] = (
+        context["incoming_requests"] = (
             PickupRequest.objects.filter(
                 pickup__posted_by=self.request.user,
                 status=PickupRequestStatus.PENDING,
             )
             .select_related("pickup", "requester")
+            .order_by("-created_at")
+        )
+
+        context["outgoing_requests"] = (
+            PickupRequest.objects.filter(
+                requester=self.request.user,
+                status=PickupRequestStatus.PENDING,
+            )
+            .select_related("pickup", "pickup__posted_by")
             .order_by("-created_at")
         )
 

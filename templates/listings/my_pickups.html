@@ -5,6 +5,13 @@ AI Use: Claude Code on 11/03/2025
 Prompt Summary: Requested implementation of a comprehensive pickup listings
 feature to replace the unused PickupRequest model from core app
 -->
+<!--
+Source / AI Citation
+Description: Added tab for incoming requests and added function to automatically go to a given tab
+AI Use: Claude Code on 12/09/2024
+Prompt Summary: Asked for how to add an incoming requests tab and automatically redirect to one of the tabs when
+I clicked on a link in the dashboard
+-->
 {% extends "allauth/layouts/base.html" %}
 {% load user_tags %}
 {% block content %}
@@ -24,9 +31,15 @@ feature to replace the unused PickupRequest model from core app
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="approval-tab" data-bs-toggle="tab" data-bs-target="#approval" type="button"
+                <button class="nav-link" id="incoming-tab" data-bs-toggle="tab" data-bs-target="#incoming" type="button"
                         role="tab">
-                    Requests to Approve <span class="badge bg-warning text-dark">{{ approval_requests.count }}</span>
+                    Incoming Requests <span class="badge bg-warning text-dark">{{ incoming_requests.count }}</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="outgoing-tab" data-bs-toggle="tab" data-bs-target="#outgoing" type="button"
+                        role="tab">
+                    Outgoing Requests <span class="badge bg-info">{{ outgoing_requests.count }}</span>
                 </button>
             </li>
         </ul>
@@ -38,19 +51,37 @@ feature to replace the unused PickupRequest model from core app
                 {% include "listings/includes/pickup_list_grid.html" with pickups=assigned_pickups show_posted_by=True button_text="View" empty_title="No assigned pickups" empty_message="You haven't been assigned to any pickups yet." empty_action_url="pickup_list" empty_action_text="Browse Available Pickups" %}
             </div>
 
-            <div class="tab-pane fade" id="approval" role="tabpanel">
-                {% if approval_requests %}
+            <div class="tab-pane fade" id="incoming" role="tabpanel">
+                {% if incoming_requests %}
                     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-                        {% for approval_req in approval_requests %}
+                        {% for incoming_req in incoming_requests %}
                             <div class="col">
-                                {% include "listings/includes/pickup_card.html" with pickup=approval_req.pickup pickup_request=approval_req approval_mode=True show_requester=True %}
+                                {% include "listings/includes/pickup_card.html" with pickup=incoming_req.pickup pickup_request=incoming_req approval_mode=True show_requester=True %}
                             </div>
                         {% endfor %}
                     </div>
                 {% else %}
                     <div class="alert alert-info">
-                        <h4>No pending requests</h4>
+                        <h4>No pending incoming requests</h4>
                         <p>Pickups you posted will appear here when someone requests to pick them up.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="outgoing" role="tabpanel">
+                {% if outgoing_requests %}
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                        {% for outgoing_req in outgoing_requests %}
+                            <div class="col">
+                                {% include "listings/includes/pickup_card.html" with pickup=outgoing_req.pickup show_posted_by=True %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <h4>No pending outgoing requests</h4>
+                        <p>When you request to pick up someone else's listing, it will appear here until they approve or
+                            decline.</p>
                     </div>
                 {% endif %}
             </div>
@@ -62,4 +93,18 @@ feature to replace the unused PickupRequest model from core app
             </a>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const hash = window.location.hash;
+            if (hash) {
+                const tabId = hash.substring(1);
+                const tabButton = document.getElementById(tabId + '-tab');
+                if (tabButton) {
+                    const tab = new bootstrap.Tab(tabButton);
+                    tab.show();
+                }
+            }
+        });
+    </script>
 {% endblock %}

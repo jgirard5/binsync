@@ -36,6 +36,13 @@
 # Prompt Summary: Asked how to make a moderation system for
 # Edittng reported content.
 
+# Source / AI Citation
+# Description: User dashboard context for active pickups and requests
+# AI Use: Claude Code on 12/09/2024
+# Prompt Summary: Asked for help adding cards for pickups and requests
+# to dashboard to give more info in the dashboard
+
+
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
@@ -47,6 +54,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.db.models import OuterRef, Q, Subquery
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 
@@ -370,6 +378,52 @@ def create_group_message(request):
 
 class UserDashboardView(LoginRequiredMixin, TemplateView):
     template_name = "core/user_dashboard.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        from apps.listings.models import (
+            Pickup,
+            PickupRequest,
+            PickupRequestStatus,
+        )
+
+        active_pickups = (
+            Pickup.objects.filter(
+                Q(assigned_to=user) | Q(posted_by=user),
+                is_deleted=False,
+                requested_date__gte=timezone.now().date(),
+            )
+            .exclude(status__in=["completed", "cancelled"])
+            .select_related("posted_by", "assigned_to")
+            .order_by("requested_date")[:5]
+        )
+
+        outgoing_requests = (
+            PickupRequest.objects.filter(
+                requester=user,
+                status=PickupRequestStatus.PENDING,
+                pickup__is_deleted=False,
+            )
+            .select_related("pickup", "pickup__posted_by")
+            .order_by("-created_at")[:5]
+        )
+
+        incoming_requests = (
+            PickupRequest.objects.filter(
+                pickup__posted_by=user,
+                status=PickupRequestStatus.PENDING,
+                pickup__is_deleted=False,
+            )
+            .select_related("pickup", "requester")
+            .order_by("-created_at")[:5]
+        )
+
+        context["active_pickups"] = active_pickups
+        context["outgoing_requests"] = outgoing_requests
+        context["incoming_requests"] = incoming_requests
+
+        return context
 
 
 class AdminDashboardView(PermissionRequiredMixin, TemplateView):
